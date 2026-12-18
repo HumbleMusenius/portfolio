@@ -148,14 +148,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
 .tag.b2{font-weight:600;color:var(--ink)}
 .tag.b3{font-weight:600;color:var(--ink);font-size:.95rem;border-color:var(--ink2)}
 
-/* lab */
-.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:center}
-@media (max-width:760px){.lab-grid{grid-template-columns:1fr}}
-.lab input[type=range]{width:100%;accent-color:var(--accent);margin:10px 0}
-.readout{display:flex;gap:24px;margin-top:14px}
-.readout b{font:600 2rem var(--serif);display:block}
-.readout span{font-size:.8rem;color:var(--muted)}
-.chart-card{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 
 .foot{padding-top:64px;padding-bottom:64px}
 .foot a{margin-right:16px}
@@ -166,3 +158,20 @@ dialog .close{position:absolute;right:14px;top:14px}
 dialog h3{margin:8px 0 12px;font-size:1.5rem;padding-right:36px}
 dialog dl{display:grid;grid-template-columns:100px 1fr;gap:8px 14px;margin:16px 0}
 dialog dt{color:var(--muted);font-size:.85rem}dialog dd{margin:0}
+
+/* webinars */
+.wstats{margin-bottom:22px}
+.wchart{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.legend{display:flex;gap:18px;font-size:.82rem;color:var(--ink2);margin:2px 0 8px}
+.legend>span{display:inline-flex;align-items:center;gap:6px}
+#wbChart .col{cursor:pointer;outline:none}
+#wbChart .col:hover rect:first-child,#wbChart .col:focus-visible rect:first-child{fill:var(--accent-soft)}
+.wlist{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.wlist li{display:grid;grid-template-columns:120px 1fr auto;gap:6px 18px;align-items:center;padding:12px 6px 12px 14px;border-bottom:1px solid var(--line);border-left:3px solid var(--c)}
+.wlist li.none{display:block;border-left:0;color:var(--muted)}
+.wlist time{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wlist .wt{font:600 .98rem/1.35 var(--serif)}
+.wlist .wm{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.wtheme{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink2);white-space:nowrap}
+.badge.rec{background:var(--grid);color:var(--ink2)}
+@media (max-width:720px){.wlist li{grid-template-columns:1fr}.wlist .wm{justify-content:flex-start}}

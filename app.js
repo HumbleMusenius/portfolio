@@ -5,6 +5,8 @@
   const NS = "http://www.w3.org/2000/svg";
 
   const { SITE, THEMES, LENSES, CHAPTERS } = window;
+  const WMETA = window.WEBINAR_META || null;
+  const WEB = (window.WEBINARS || []).map((w) => ({ ...w, ts: Date.parse(w.d + "T00:00:00Z") }));
   const COURSES = window.COURSES.map((c) => ({ ...c, ts: Date.parse(c.d + "T00:00:00Z") }))
     .sort((a, b) => a.ts - b.ts);
   const themeOf = (k) => THEMES.find((t) => t.key === k);
@@ -48,6 +50,7 @@
     [years, "years of sustained learning", 1],
     [new Set(COURSES.flatMap((c) => c.sk)).size, "distinct skills covered", 0],
   ];
+  if (WMETA) stats.push([WEB.filter((w) => w.f !== "rec").length, `live webinars attended in ${WMETA.year}`, 0]);
   $("#stats").innerHTML = stats.map(([, l], i) => `<div class="stat"><dt>${l}</dt><dd data-i="${i}">0</dd></div>`).join("");
   $("#statsNote").textContent = `${fmtMon(first.d)} – ${fmtMon(last.d)} · ${nCourse} courses + ${nPath} learning paths · hours exclude the paths to avoid double-counting`;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,6 +82,7 @@
         <div><b>${items.length}</b><span>credentials</span></div>
         <div><b>${hoursOf(items).toFixed(1)}</b><span>course hours</span></div>
         <div><b>${fmtMon(items[0].d).split(" ")[1]}–${fmtMon(items[items.length - 1].d).split(" ")[1]}</b><span>span</span></div>
+        ${WEB.length ? `<div><b>${WEB.filter((w) => l.themes.includes(w.th)).length}</b><span>related 2026 webinars</span></div>` : ""}
       </div>
       <p><strong>Top skills:</strong> ${top.map(esc).join(" · ")}</p>
       <ul class="mini">${recent.map((c) => `<li><button data-s="${esc(c.src)}"><span>${esc(c.t)}</span><small>${fmtMon(c.d)}</small></button></li>`).join("")}</ul>`;
@@ -255,37 +259,97 @@
     .map(([s, n]) => `<button class="tag ${n >= 5 ? "b3" : n >= 2 ? "b2" : ""}" data-q="${esc(s)}" title="${n} credential${n > 1 ? "s" : ""}">${esc(s)}${n > 1 ? " · " + n : ""}</button>`).join("");
   $("#tags").onclick = (e) => { const b = e.target.closest(".tag"); if (b) filterQuery(b.dataset.q); };
 
-  /* ---------- lab: forgetting curve ---------- */
-  const LW = 520, LH = 280, LM = { l: 42, r: 14, t: 12, b: 32 }, DAYS = 45, REVIEWS = [1, 3, 7, 14, 30], S0 = 2, BOOST = 2.5;
-  const LX = (d) => LM.l + (d / DAYS) * (LW - LM.l - LM.r), LY = (r) => LH - LM.b - r * (LH - LM.t - LM.b);
-  function retention(day, n) {
-    let S = S0, last = 0;
-    for (let i = 0; i < n && REVIEWS[i] <= day; i++) { last = REVIEWS[i]; S *= BOOST; }
-    return 1 / (1 + (day - last) / S);
+  /* ---------- webinars (2026) ---------- */
+  if (WEB.length && WMETA) {
+    const FMT = { live: "Attended live", rec: "Recording only", both: "Live, then rewatched" };
+    const isLive = (w) => w.f !== "rec";
+    const nLive = WEB.filter(isLive).length;
+    const nRec = WEB.filter((w) => w.f !== "live").length;
+    const nBoth = WEB.filter((w) => w.f === "both").length;
+    const wFirst = WEB.reduce((a, b) => (a.ts < b.ts ? a : b)), wLast = WEB.reduce((a, b) => (a.ts > b.ts ? a : b));
+    const wTheme = {}; WEB.forEach((w) => (wTheme[w.th] = (wTheme[w.th] || 0) + 1));
+    const topW = Object.entries(wTheme).sort((a, b) => b[1] - a[1]);
+    const ws = { q: "", f: "", sort: "new", theme: "", month: "", limit: 20 };
+    $("#wbSub").innerHTML = `Courses show what I finish. Webinars show how I keep up: small, regular sessions alongside other L&D practitioners on <a href="${esc(WMETA.url)}" rel="noopener">${esc(WMETA.source)}</a>. In ${WMETA.year}, through ${fmtDate(WMETA.exported)}, I attended <b>${nLive}</b> sessions live and went back to <b>${nRec}</b> recordings: <b>${WEB.length}</b> sessions in all.`;
+
+    // every month of the year, Jan to Dec
+    const months = [];
+    for (let m = 1; m <= 12; m++) months.push({ key: `${WMETA.year}-${String(m).padStart(2, "0")}`, live: 0, rec: 0 });
+    WEB.forEach((w) => { const mo = months.find((x) => x.key === w.d.slice(0, 7)); mo[isLive(w) ? "live" : "rec"]++; });
+    const busiest = months.reduce((a, b) => (a.live + a.rec >= b.live + b.rec ? a : b));
+    const activeMonths = months.filter((m) => m.live + m.rec).length;
+    const wstats = [
+      [WEB.length, "sessions across the year"],
+      [nLive, "attended live"],
+      [nRec, "recordings accessed"],
+      [nBoth, "attended live, then rewatched"],
+    ];
+    $("#wbStats").innerHTML = wstats.map(([v, l]) => `<div class="stat"><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+
+    const CW = 640, CH = 220, CM = { l: 30, r: 8, t: 12, b: 24 };
+    const mx = Math.max(...months.map((m) => m.live + m.rec));
+    const yTop = Math.ceil(mx / 5) * 5;
+    const bw = (CW - CM.l - CM.r) / months.length;
+    const CY = (v) => CH - CM.b - (v / yTop) * (CH - CM.t - CM.b);
+    const csvg = mk("svg", { viewBox: `0 0 ${CW} ${CH}`, role: "img", "aria-label": `Webinar sessions per month in ${WMETA.year}. Busiest month: ${fmtMon(busiest.key + "-01")} with ${busiest.live + busiest.rec}.` });
+    $("#wbChart").appendChild(csvg);
+    for (let v = 0; v <= yTop; v += 5) {
+      mk("line", { x1: CM.l, x2: CW - CM.r, y1: CY(v), y2: CY(v), class: v ? "grid" : "axis" }, csvg);
+      mk("text", { x: CM.l - 6, y: CY(v) + 4, "text-anchor": "end" }, csvg).textContent = v;
+    }
+    months.forEach((m, i) => {
+      const x = CM.l + i * bw + bw * 0.18, w = bw * 0.64;
+      const g = mk("g", { class: "col", tabindex: 0, role: "button", "aria-label": `${fmtMon(m.key + "-01")}: ${m.live} attended live, ${m.rec} recordings only. Show these sessions.` }, csvg);
+      mk("rect", { x: CM.l + i * bw, y: CM.t, width: bw, height: CH - CM.t - CM.b, fill: "transparent" }, g);
+      if (m.live) mk("rect", { x, y: CY(m.live), width: w, height: CY(0) - CY(m.live), fill: "var(--accent)", rx: 2 }, g);
+      if (m.rec) mk("rect", { x, y: CY(m.live + m.rec), width: w, height: CY(m.live) - CY(m.live + m.rec) - (m.live ? 1.5 : 0), fill: "var(--muted)", opacity: ".55", rx: 2 }, g);
+      mk("text", { x: CM.l + i * bw + bw / 2, y: CH - 6, "text-anchor": "middle" }, csvg).textContent = new Date(m.key + "-01T00:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+      const pick = () => { ws.q = ""; $("#wq").value = ""; ws.month = ws.month === m.key ? "" : m.key; ws.limit = 9999; renderW(); $("#wbCount").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); };
+      g.addEventListener("mousemove", (e) => showTip(`<b>${fmtMon(m.key + "-01")}</b>${m.live} attended live · ${m.rec} recording${m.rec === 1 ? "" : "s"} only`, e.clientX, e.clientY));
+      g.addEventListener("mouseleave", hideTip);
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+    $("#wbTbl").innerHTML = `<table class="tbl"><thead><tr><th>Month</th><th>Attended live</th><th>Recording only</th><th>Total</th></tr></thead><tbody>${months.map((m) => `<tr><td>${fmtMon(m.key + "-01")}</td><td>${m.live}</td><td>${m.rec}</td><td>${m.live + m.rec}</td></tr>`).join("")}</tbody></table>`;
+    $("#wbTblBtn").onclick = (e) => { const t = $("#wbTbl"); t.hidden = !t.hidden; e.target.setAttribute("aria-expanded", !t.hidden); e.target.textContent = t.hidden ? "View as table" : "Hide table"; };
+
+    // topic bars
+    const wmx = topW[0][1];
+    $("#wbBars").innerHTML = topW.map(([k, n]) => { const t = themeOf(k); return `<button class="bar" style="--c:var(--s${t.slot})" data-k="${k}" aria-label="${esc(t.name)}: ${n} sessions. Filter the list.">
+      <span class="nm"><span class="dot" style="background:var(--s${t.slot})"></span>${esc(t.name)}</span>
+      <span class="tr"><span style="display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0;width:${(n / wmx) * 100}%"></span></span>
+      <span class="v">${n}</span></button>`; }).join("");
+    $("#wbBars").onclick = (e) => { const b = e.target.closest(".bar"); if (b) { ws.theme = b.dataset.k; ws.month = ""; ws.limit = 9999; renderW(); $("#wbChips").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); } };
+
+    // list
+    function renderW() {
+      const q = ws.q.trim().toLowerCase();
+      let a = WEB.filter((w) => (!ws.theme || w.th === ws.theme) && (!ws.f || w.f === ws.f) && (!ws.month || w.d.startsWith(ws.month)) && (!q || w.t.toLowerCase().includes(q)));
+      const srt = { new: (x, y) => y.ts - x.ts || x.t.localeCompare(y.t), old: (x, y) => x.ts - y.ts || x.t.localeCompare(y.t), az: (x, y) => x.t.localeCompare(y.t) }[ws.sort];
+      a = a.slice().sort(srt);
+      const shown = a.slice(0, ws.limit);
+      $("#wbChips").innerHTML = [`<button class="chip" data-k="" aria-pressed="${!ws.theme}">All topics</button>`]
+        .concat(topW.map(([k]) => { const t = themeOf(k); return `<button class="chip" data-k="${k}" aria-pressed="${ws.theme === k}"><span class="dot" style="background:var(--s${t.slot})"></span>${esc(t.name)}</button>`; })).join("");
+      $("#wbCount").innerHTML = `${a.length} of ${WEB.length} sessions${ws.month ? ` aired in ${fmtMon(ws.month + "-01")} · <button class="link-btn" id="wbClrM">clear month</button>` : ""}`;
+      $("#wbList").innerHTML = shown.length ? shown.map((w) => { const t = themeOf(w.th); return `<li style="--c:var(--s${t.slot})">
+        <time datetime="${w.d}">${fmtDate(w.d)}</time>
+        <span class="wt">${esc(w.t)}</span>
+        <span class="wm"><span class="wtheme"><span class="dot" style="background:var(--s${t.slot})"></span>${esc(t.name)}</span><span class="badge ${w.f === "rec" ? "rec" : ""}">${FMT[w.f]}</span></span></li>`; }).join("") : `<li class="none">No matches. Try clearing a filter.</li>`;
+      const more = $("#wbMore");
+      more.hidden = a.length <= ws.limit;
+      more.textContent = `Show all ${a.length}`;
+      const c = $("#wbClrM"); if (c) c.onclick = () => { ws.month = ""; renderW(); };
+    }
+    $("#wq").oninput = (e) => { ws.q = e.target.value; renderW(); };
+    $("#wfmt").onchange = (e) => { ws.f = e.target.value; renderW(); };
+    $("#wsort").onchange = (e) => { ws.sort = e.target.value; renderW(); };
+    $("#wbChips").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { ws.theme = b.dataset.k; renderW(); } };
+    $("#wbMore").onclick = () => { ws.limit = 9999; renderW(); };
+    renderW();
+    $("#wbNote").innerHTML = `Source: two exports from my ${esc(WMETA.source)} profile (attendance and recordings accessed) on ${fmtDate(WMETA.exported)}, filtered to sessions that aired in ${WMETA.year}, counted by air date. "Live, then rewatched" means I attended live and also accessed the recording. Webinars don't issue certificates, so they are counted separately from the credentials above. Topic groupings are mine. Busiest month: ${fmtMon(busiest.key + "-01")}, ${busiest.live + busiest.rec} sessions; active in ${activeMonths} of 12 months (${fmtMon(wFirst.d)} to ${fmtMon(wLast.d)}).`;
+  } else {
+    const sec = $("#webinars"); if (sec) sec.hidden = true;
   }
-  const lsvg = mk("svg", { viewBox: `0 0 ${LW} ${LH}`, role: "img", "aria-label": "Forgetting curve: retention over 45 days with and without review sessions" });
-  $("#curve").appendChild(lsvg);
-  [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
-    mk("line", { x1: LM.l, x2: LW - LM.r, y1: LY(v), y2: LY(v), class: v ? "grid" : "axis" }, lsvg);
-    mk("text", { x: LM.l - 6, y: LY(v) + 4, "text-anchor": "end" }, lsvg).textContent = Math.round(v * 100) + "%";
-  });
-  [0, 10, 20, 30, 40].forEach((d) => (mk("text", { x: LX(d), y: LH - 10, "text-anchor": "middle" }, lsvg).textContent = d === 0 ? "Day 0" : d));
-  const pBase = mk("path", { fill: "none", stroke: "var(--muted)", "stroke-width": 2, "stroke-dasharray": "5 4" }, lsvg);
-  const pRev = mk("path", { fill: "none", stroke: "var(--accent)", "stroke-width": 2.5, "stroke-linejoin": "round" }, lsvg);
-  const mrk = mk("g", {}, lsvg);
-  const lblB = mk("text", { class: "lbl" }, lsvg), lblR = mk("text", { class: "lbl", fill: "var(--accent-ink)" }, lsvg);
-  const line = (n) => { let d = ""; for (let t = 0; t <= DAYS; t += 0.25) d += (t ? "L" : "M") + LX(t).toFixed(1) + " " + LY(retention(t, n)).toFixed(1); return d; };
-  function drawLab() {
-    const n = +$("#rev").value; $("#revN").textContent = n;
-    pBase.setAttribute("d", line(0)); pRev.setAttribute("d", line(n));
-    mrk.replaceChildren();
-    REVIEWS.slice(0, n).forEach((d) => mk("circle", { cx: LX(d), cy: LY(1), r: 5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 }, mrk));
-    lblB.setAttribute("x", LX(DAYS) - 4); lblB.setAttribute("y", LY(retention(DAYS, 0)) - 8); lblB.setAttribute("text-anchor", "end"); lblB.textContent = "No review";
-    lblR.setAttribute("x", LX(DAYS) - 4); lblR.setAttribute("y", LY(retention(DAYS, n)) + 18); lblR.setAttribute("text-anchor", "end"); lblR.textContent = n ? "With review" : "";
-    $("#readout").innerHTML = `<div><b>${Math.round(retention(30, 0) * 100)}%</b><span>retained at day 30, no review</span></div><div><b style="color:var(--accent-ink)">${Math.round(retention(30, n) * 100)}%</b><span>retained at day 30, ${n} review${n === 1 ? "" : "s"}</span></div>`;
-  }
-  $("#rev").oninput = drawLab;
-  drawLab();
 
   /* ---------- footer / init ---------- */
   const ct = SITE.contact;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interactive work | Shaun D. Jones</title>
-<meta name="description" content="Two working pieces from my learning analytics practice: GABI, a design assistant built to run inside Microsoft Teams, and the course Health Score model, with a calculator you can move.">
+<meta name="description" content="Three working pieces from my practice: GABI, a design assistant built to run inside Microsoft Teams, LEA, a course design tool, and the course Health Score model, with a calculator you can move.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
@@ -213,6 +213,7 @@ table.model td.w { font-family: var(--display); font-weight: 800; color: var(--b
     <strong>Shaun D. Jones</strong>
     <a href="work.html">Portfolio</a>
     <a href="#gabi">GABI</a>
+    <a href="#lea">LEA</a>
     <a href="#health-score">Health Score</a>
     <a href="work.html#experience">Experience</a>
     <a href="index.html">Learning record &rarr;</a>
@@ -222,8 +223,8 @@ table.model td.w { font-family: var(--display); font-weight: 800; color: var(--b
 <header class="hero">
   <div class="wrap" style="display:block">
     <p class="kicker">Interactive work</p>
-    <h1>Two things you can actually use.</h1>
-    <p class="lede">Most portfolios describe the work. These two run in your browser. The first is a design assistant I built to live inside Microsoft Teams, and the second is the scoring model behind the course quality system I built at GFOA. Open them, move things, and see how they behave.</p>
+    <h1>Three things you can actually use.</h1>
+    <p class="lede">Most portfolios describe the work. These three run in your browser. The first is a design assistant I built to live inside Microsoft Teams, the second is a course design tool that takes an outline to a learning plan, and the third is the scoring model behind the course quality system I built at GFOA. Open them, move things, and see how they behave.</p>
   </div>
 </header>
 
@@ -268,6 +269,49 @@ table.model td.w { font-family: var(--display); font-weight: 800; color: var(--b
       <li>Hattie and Timperley (2007). The power of feedback. <i>Review of Educational Research, 77</i>(1), 81 to 112. <a href="https://doi.org/10.3102/003465430298487" rel="noopener">doi.org/10.3102/003465430298487</a></li>
       <li>Wisniewski, Zierer, and Hattie (2020). The power of feedback revisited. <i>Frontiers in Psychology, 10</i>, 3087. <a href="https://doi.org/10.3389/fpsyg.2019.03087" rel="noopener">doi.org/10.3389/fpsyg.2019.03087</a></li>
     </ul>
+  </div>
+</section>
+
+<section class="piece" id="lea" aria-labelledby="lea-h">
+  <div class="wrap">
+    <p class="kicker">Design tool</p>
+    <h2 id="lea-h">LEA, the Learning Engagement Application</h2>
+    <p class="section-intro">LEA takes a subject matter expert from a rough course outline to a documented learning and evaluation plan. I designed it for GFOA's Education team, using AI-assisted development to build it as a standalone HTML application.</p>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">What it does</h4>
+        <p class="measure">The expert pastes an outline, writes a course objective and learning objectives, and builds an activity flow for each one. LEA then helps plan evaluation, estimate CPE credit, record content reviewers, and export the plan to Word or PDF.</p>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:1.2rem 0 0.4rem">Why it is built this way</h4>
+        <p class="measure">Experts often arrive with a list of topics. LEA starts from that list, explains instructional design terms in plain language, and keeps the course objective on screen at every step.</p>
+      </div>
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">How it covers ADDIE</h4>
+        <ul>
+          <li><strong>Analyze:</strong> outline, audience, knowledge level, prerequisites</li>
+          <li><strong>Design:</strong> objectives, Bloom's levels, activity flow, adult learning principles</li>
+          <li><strong>Develop:</strong> CPE estimate, reviewer record, a plan to build from</li>
+          <li><strong>Implement:</strong> delivery format and virtual session setup</li>
+          <li><strong>Evaluate:</strong> Kirkpatrick, LTEM, follow-up questions, return on investment worksheet</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="launch">
+      <a class="btn-main" href="lea.html">Open the LEA sample course</a>
+      <a class="btn-alt" href="lea.html#blank">Try it blank</a>
+      <a class="btn-alt" href="lea-case-study.html">Read the one-page case study</a>
+    </div>
+    <p class="caption">The sample course is filled in from start to finish. Use the Next buttons to move through the steps.</p>
+
+    <div class="stage">
+      <div class="chrome"><span>Live demo, running below</span><a href="lea.html">Full screen</a></div>
+      <iframe src="lea.html" title="LEA interactive demo" loading="lazy"></iframe>
+    </div>
+
+    <div class="flag">
+      <p><strong>About this demo.</strong> This is a portfolio edition of version 4 of the tool. The sample data is illustrative, the reviewers are fictional, internal business planning content has been removed, and nothing is sent anywhere from the page.</p>
+    </div>
   </div>
 </section>
 
@@ -360,7 +404,7 @@ table.model td.w { font-family: var(--display); font-weight: 800; color: var(--b
 <div class="close" id="contact">
   <div class="wrap">
     <h2>Let's talk</h2>
-    <p>If you want to see how either of these would work on your data, I am happy to walk through it.</p>
+    <p>If you want to see how any of these would work on your data, I am happy to walk through it.</p>
     <p><a href="mailto:shaundesigner@gmail.com">shaundesigner@gmail.com</a><br><a href="https://www.linkedin.com/in/sdjoneschicago" rel="noopener">linkedin.com/in/sdjoneschicago</a></p>
   </div>
 </div>

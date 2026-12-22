@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive work | Shaun D. Jones</title>
+<meta name="description" content="Two working pieces from my learning analytics practice: GABI, a design assistant built to run inside Microsoft Teams, and the course Health Score model, with a calculator you can move.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f2f5f8;
+  --surface: #ffffff;
+  --ink: #16212c;
+  --ink-soft: #46586a;
+  --blue: #1f4e79;
+  --blue-deep: #143553;
+  --blue-wash: #dce7f1;
+  --rule: #c5d3e0;
+  --gold: #b7791f;
+  --gold-wash: #f6e7c8;
+  --display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --text: "Literata", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { color: var(--blue-deep); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+
+/* Navigation */
+.nav { position: sticky; top: 0; z-index: 10; background: var(--blue-deep); }
+.nav .wrap { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; padding-top: 0.7rem; padding-bottom: 0.7rem; }
+.nav strong { font-family: var(--display); color: #fff; font-weight: 800; margin-right: auto; letter-spacing: 0.01em; }
+.nav a { font-family: var(--display); font-weight: 500; font-size: 0.95rem; color: #dbe7f2; text-decoration: none; padding: 0.15rem 0; border-bottom: 2px solid transparent; }
+.nav a:hover { color: #fff; border-bottom-color: var(--gold); }
+
+/* Hero */
+.hero { padding: 4.5rem 0 4rem; border-bottom: 1px solid var(--rule); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 3.5rem; align-items: start; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.02; letter-spacing: -0.025em; margin: 0 0 1.25rem; color: var(--blue-deep); }
+.role { font-family: var(--display); font-weight: 700; font-size: 1.3rem; margin: 0 0 1.25rem; color: var(--ink); }
+.lede { font-size: 1.15rem; max-width: 38rem; margin: 0 0 1.5rem; }
+.contact { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-family: var(--display); font-weight: 500; margin: 0; padding: 0; list-style: none; }
+
+/* Health score instrument */
+.instrument { background: var(--surface); border: 2px solid var(--blue); border-radius: 6px; padding: 1.4rem 1.4rem 1.2rem; }
+.instrument h2 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 0.35rem; color: var(--blue-deep); border: 0; padding: 0; }
+.instrument p.note { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 1rem; line-height: 1.5; }
+.slider-row { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; margin-bottom: 0.7rem; font-family: var(--display); font-size: 0.95rem; }
+.slider-row label { font-weight: 500; }
+.slider-row .wt { color: var(--ink-soft); font-weight: 500; }
+.slider-row output { font-weight: 700; min-width: 2.2ch; text-align: right; }
+.slider-row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--blue); margin: 0; }
+.readout { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 1rem; padding-top: 0.9rem; font-family: var(--display); }
+.readout .score { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--blue-deep); }
+.readout .score small { font-size: 1rem; font-weight: 500; color: var(--ink-soft); margin-left: 0.25rem; }
+.grade { font-size: 1.4rem; font-weight: 800; background: var(--gold-wash); color: #6b4410; padding: 0.15rem 0.9rem; border-radius: 4px; }
+.bands { font-family: var(--display); font-size: 0.85rem; color: var(--ink-soft); margin: 0.75rem 0 0; }
+
+/* Sections */
+section { padding: 3.75rem 0; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+h2 { font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 0.75rem; color: var(--blue-deep); }
+h3 { font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin: 0 0 0.4rem; color: var(--ink); }
+.section-intro { max-width: 44rem; margin: 0 0 2rem; font-size: 1.1rem; }
+p { margin: 0 0 1rem; }
+ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+li { margin-bottom: 0.45rem; }
+.measure { max-width: 44rem; }
+
+/* By the numbers */
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--surface); margin: 0; }
+.numbers div { padding: 1rem 1.1rem; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-right: -1px; margin-bottom: -1px; }
+.numbers dt { font-family: var(--display); font-weight: 800; font-size: 1.55rem; color: var(--blue); line-height: 1.15; }
+.numbers dd { margin: 0.2rem 0 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.45; }
+
+/* Case studies */
+.case { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 0.9rem; }
+.case summary { list-style: none; cursor: pointer; padding: 1.1rem 1.3rem; display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; align-items: center; }
+.case summary::-webkit-details-marker { display: none; }
+.case summary h3 { margin: 0; }
+.case summary .gist { grid-column: 1; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.5; }
+.case summary .when { grid-column: 2; grid-row: 1; font-family: var(--display); font-weight: 500; font-size: 0.9rem; color: var(--ink-soft); }
+.case summary::after { content: "+"; grid-column: 2; grid-row: 2; justify-self: end; font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1; color: var(--blue); }
+.case[open] summary::after { content: "\2212"; }
+.case[open] summary { border-bottom: 1px solid var(--rule); }
+.case .body { padding: 1.2rem 1.3rem 0.6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 2rem; }
+.case .body h4 { font-family: var(--display); font-size: 1rem; font-weight: 700; margin: 0 0 0.4rem; color: var(--blue); }
+.case .body .col { margin-bottom: 0.8rem; }
+.case .body p, .case .body li { font-size: 1rem; }
+.tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.tags li { margin: 0; font-family: var(--display); font-size: 0.82rem; font-weight: 500; background: var(--blue-wash); color: var(--blue-deep); padding: 0.15rem 0.6rem; border-radius: 3px; }
+
+/* Capabilities */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 2rem 3rem; }
+.skills dt { font-family: var(--display); font-weight: 700; color: var(--blue-deep); margin-top: 1rem; }
+.skills dt:first-child { margin-top: 0; }
+.skills dd { margin: 0.15rem 0 0; }
+
+/* Experience */
+.job { display: grid; grid-template-columns: 11.5rem 1fr; gap: 0 1.75rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
+.job:first-of-type { border-top: 2px solid var(--blue); }
+.job .dates { font-family: var(--display); font-weight: 500; font-size: 0.95rem; color: var(--ink-soft); padding-top: 0.15rem; }
+.job h3 { margin-bottom: 0.1rem; }
+.job .org { font-family: var(--display); font-weight: 700; color: var(--blue); }
+.job p { margin: 0.3rem 0 0; font-size: 1rem; }
+.group-title { font-family: var(--display); font-weight: 700; font-size: 1.1rem; margin: 2.25rem 0 0.6rem; color: var(--blue-deep); }
+.group-note { font-size: 0.95rem; color: var(--ink-soft); margin: 0 0 0.6rem; }
+
+/* Education */
+.edu { list-style: none; padding: 0; margin: 0; }
+.edu li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0 1.25rem; padding: 0.75rem 0; border-top: 1px solid var(--rule); margin: 0; }
+.edu li:first-child { border-top: 2px solid var(--blue); }
+.edu .yr { font-family: var(--display); font-weight: 700; color: var(--blue); }
+.edu .sub { display: block; color: var(--ink-soft); font-size: 0.95rem; }
+
+
+/* Path from classroom to enterprise */
+.path { list-style: none; margin: 1rem 0 0; padding: 0; border-left: 3px solid var(--blue); }
+.path li { position: relative; margin: 0; padding: 0 0 1.15rem 1.5rem; }
+.path li::before { content: ""; position: absolute; left: -10px; top: 0.45rem; width: 15px; height: 15px; background: var(--paper); border: 3px solid var(--blue); border-radius: 50%; }
+.path li.now::before { background: var(--gold); border-color: var(--gold); }
+.path .yrs { font-family: var(--display); font-weight: 700; color: var(--blue); display: block; }
+.path .what { font-family: var(--display); font-weight: 700; display: block; }
+.path .where { color: var(--ink-soft); font-size: 0.98rem; display: block; line-height: 1.5; }
+.pull { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.35; color: var(--blue-deep); border-left: 4px solid var(--gold); padding: 0.2rem 0 0.2rem 1.1rem; margin: 0 0 2rem; max-width: 40rem; }
+.chips { list-style: none; margin: 0.5rem 0 1.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips li { margin: 0; font-family: var(--display); font-size: 0.9rem; font-weight: 500; background: var(--surface); border: 1px solid var(--rule); color: var(--ink); padding: 0.2rem 0.7rem; border-radius: 3px; }
+.cert-group { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 0.7rem; }
+.cert-group summary { list-style: none; cursor: pointer; padding: 0.9rem 1.2rem; font-family: var(--display); font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; }
+.cert-group summary::-webkit-details-marker { display: none; }
+.cert-group summary::after { content: "+"; color: var(--blue); font-weight: 800; font-size: 1.3rem; line-height: 1; }
+.cert-group[open] summary::after { content: "\2212"; }
+.cert-group[open] summary { border-bottom: 1px solid var(--rule); }
+.cert-group ul { margin: 0; padding: 0.9rem 1.2rem 0.5rem 2.4rem; columns: 2 19rem; column-gap: 2rem; }
+.cert-group li { font-size: 0.98rem; break-inside: avoid; }
+.cert-group li span { color: var(--ink-soft); }
+
+/* Contact */
+.close { background: var(--blue-deep); color: #e8f0f7; padding: 3.5rem 0; }
+.close h2 { color: #fff; }
+.close a { color: #fff; }
+.close p { max-width: 38rem; }
+footer { background: var(--blue-deep); color: #a9bfd3; font-family: var(--display); font-size: 0.85rem; padding: 0 0 2rem; }
+
+@media (max-width: 52rem) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+  .job { grid-template-columns: 1fr; }
+  .job .dates { margin-bottom: 0.2rem; }
+  .nav strong { width: 100%; }
+}
+@media (max-width: 34rem) {
+  .case summary { grid-template-columns: 1fr; }
+  .case summary .when, .case summary::after { grid-column: 1; grid-row: auto; justify-self: start; }
+  .edu li { grid-template-columns: 1fr; }
+}
+@media print {
+  .nav, .instrument { display: none; }
+  body { background: #fff; font-size: 10.5pt; }
+  .case .body { display: block; }
+  .cert-group > ul { display: block; }
+  section { padding: 1.5rem 0; break-inside: avoid-page; }
+  .close, footer { background: #fff; color: var(--ink); }
+  .close h2, .close a { color: var(--blue-deep); }
+}
+
+/* interactive work page */
+.piece { padding: 3.75rem 0; border-bottom: 1px solid var(--rule); }
+.piece:last-of-type { border-bottom: 0; }
+.kicker { font-family: var(--display); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gold); margin: 0 0 0.5rem; }
+.launch { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1.5rem 0 0.75rem; }
+.btn-main { font-family: var(--display); font-weight: 700; font-size: 1rem; background: var(--blue); color: #fff; text-decoration: none; padding: 0.75rem 1.4rem; border-radius: 4px; display: inline-block; }
+.btn-main:hover { background: var(--blue-deep); }
+.btn-alt { font-family: var(--display); font-weight: 500; font-size: 0.95rem; color: var(--blue-deep); text-decoration: none; border-bottom: 2px solid var(--gold); padding-bottom: 1px; }
+.stage { border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--surface); margin-top: 1.5rem; }
+.stage .chrome { background: var(--blue-deep); color: #dbe7f2; font-family: var(--display); font-size: 0.85rem; font-weight: 500; padding: 0.5rem 0.9rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.stage .chrome a { color: #fff; }
+.stage iframe { display: block; width: 100%; height: 42rem; border: 0; background: #fff; }
+@media (max-width: 760px) { .stage iframe { height: 32rem; } }
+.caption { font-size: 0.9rem; color: var(--ink-soft); margin: 0.6rem 0 0; max-width: 44rem; }
+.flag { background: var(--gold-wash); border-left: 4px solid var(--gold); padding: 0.9rem 1.1rem; margin: 1.5rem 0 0; max-width: 46rem; }
+.flag p { margin: 0; font-size: 0.98rem; }
+.flag strong { font-family: var(--display); }
+table.model { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); margin: 1.25rem 0 0; font-size: 0.98rem; }
+table.model th { font-family: var(--display); font-weight: 700; text-align: left; background: var(--blue-wash); color: var(--blue-deep); padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--rule); font-size: 0.92rem; }
+table.model td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.model tr:last-child td { border-bottom: 0; }
+table.model td.w { font-family: var(--display); font-weight: 800; color: var(--blue); white-space: nowrap; }
+.bandlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0; border: 1px solid var(--rule); margin: 1.25rem 0 0; background: var(--surface); }
+.bandlist div { padding: 0.8rem 0.9rem; border-right: 1px solid var(--rule); margin-right: -1px; }
+.bandlist b { font-family: var(--display); font-size: 1.6rem; color: var(--blue); display: block; line-height: 1.1; }
+.bandlist span { font-size: 0.88rem; color: var(--ink-soft); }
+.wide-instrument { max-width: 32rem; }
+.refs { font-size: 0.92rem; color: var(--ink-soft); max-width: 46rem; }
+.refs li { margin-bottom: 0.4rem; }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <strong>Shaun D. Jones</strong>
+    <a href="work.html">Portfolio</a>
+    <a href="#gabi">GABI</a>
+    <a href="#health-score">Health Score</a>
+    <a href="work.html#experience">Experience</a>
+    <a href="index.html">Learning record &rarr;</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap" style="display:block">
+    <p class="kicker">Interactive work</p>
+    <h1>Two things you can actually use.</h1>
+    <p class="lede">Most portfolios describe the work. These two run in your browser. The first is a design assistant I built to live inside Microsoft Teams, and the second is the scoring model behind the course quality system I built at GFOA. Open them, move things, and see how they behave.</p>
+  </div>
+</header>
+
+<section class="piece" id="gabi" aria-labelledby="gabi-h">
+  <div class="wrap">
+    <p class="kicker">Concept demo</p>
+    <h2 id="gabi-h">GABI, a design assistant that works inside Teams</h2>
+    <p class="section-intro">GABI stands for GFOA Analytics-Based Instruction. I built it to solve a problem every instructional designer knows: the subject matter experts who hold the content have almost no time to give you, and the meetings you ask for are the first thing they cancel.</p>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">What it does</h4>
+        <p class="measure">Instead of a kickoff meeting, GABI sends one card a week into a chat the expert already has open. Each card carries the learner data behind a decision, the research behind the approach, and a draft for them to react to. They keep, adjust, or drop what I propose. In the demo, a full course cycle asks for roughly 17 minutes of their time across six cards, with no meetings.</p>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:1.2rem 0 0.4rem">Why it is built this way</h4>
+        <p class="measure">Experts do not want to write learning objectives from a blank page, and they should not have to. They want to confirm or correct something concrete. So every objective GABI proposes arrives attached to the evidence that produced it: the assessment items learners miss, the comment themes they write, and the point in a recording where they stop watching.</p>
+      </div>
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">The part I care most about</h4>
+        <p class="measure">Every number in GABI is a button. Open one and you get the source system, the exact report and filters, the date range, the record count, the calculation with its spreadsheet formula, the raw rows behind it, and a plain statement of what that number cannot tell you. The qualitative work is held to the same standard: a published codebook, a person confirming every machine-suggested theme, a second coder checking every fifth comment, and the disagreements shown in full rather than summarized away.</p>
+        <p class="measure">That is the argument of the whole piece. Analytics earns a seat in course design only when the person reading it can check it.</p>
+      </div>
+    </div>
+
+    <div class="launch">
+      <a class="btn-main" href="gabi.html">Open the GABI demo</a>
+      <a class="btn-alt" href="gabi.html" target="_blank" rel="noopener">Open in a new tab</a>
+    </div>
+    <p class="caption">Click through it like a real conversation. Tap any chip marked with a chart to open the evidence behind that number, or the Evidence tab at the top for the full index.</p>
+
+    <div class="stage">
+      <div class="chrome"><span>Live demo, running below</span><a href="gabi.html">Full screen</a></div>
+      <iframe src="gabi.html" title="GABI interactive demo" loading="lazy"></iframe>
+    </div>
+
+    <div class="flag">
+      <p><strong>About this demo.</strong> GABI is a concept I designed and built, not a product my employer has shipped. Every person in it is invented, and every number is sample data standing in for the real exports the system would read. It is here to show the interaction model and the evidence standard, nothing more.</p>
+    </div>
+
+    <h3 style="font-family:var(--display);color:var(--blue-deep);margin:2rem 0 0.5rem">The research it is built on</h3>
+    <ul class="refs">
+      <li>Dunlosky, Rawson, Marsh, Nathan, and Willingham (2013). Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4 to 58. <a href="https://doi.org/10.1177/1529100612453266" rel="noopener">doi.org/10.1177/1529100612453266</a></li>
+      <li>Hattie and Timperley (2007). The power of feedback. <i>Review of Educational Research, 77</i>(1), 81 to 112. <a href="https://doi.org/10.3102/003465430298487" rel="noopener">doi.org/10.3102/003465430298487</a></li>
+      <li>Wisniewski, Zierer, and Hattie (2020). The power of feedback revisited. <i>Frontiers in Psychology, 10</i>, 3087. <a href="https://doi.org/10.3389/fpsyg.2019.03087" rel="noopener">doi.org/10.3389/fpsyg.2019.03087</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="piece" id="health-score" aria-labelledby="hs-h">
+  <div class="wrap">
+    <p class="kicker">Scoring model</p>
+    <h2 id="hs-h">The course Health Score</h2>
+    <p class="section-intro">A single satisfaction average tells you a course scored 4.3 and nothing about why. I built the Health Score to replace that one number with a composite that leads with what learners say is working, and that can be audited line by line.</p>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">What it reads</h4>
+        <p class="measure">The model runs on evaluation data the organization already collects. No new survey, no new burden on learners, no new software. It scored 150 courses from 16,620 written comments, classifying 99.1 percent of them against a 21 theme taxonomy of 8 success themes and 13 improvement themes.</p>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:1.2rem 0 0.4rem">Why success carries the most weight</h4>
+        <p class="measure">The largest component is what learners praise, not what they criticize. That is a change management decision before it is a measurement one, grounded in Brinkerhoff's finding that people engage with improvement data only after their strengths have been acknowledged. A report card that opens with failure gets closed.</p>
+      </div>
+      <div>
+        <aside class="instrument wide-instrument" aria-labelledby="hs2-title">
+          <h2 id="hs2-title">Move the model</h2>
+          <p class="note">Each slider is one component, scored 0 to 100. The weights are fixed and total 100 percent. These are illustrative values, not real course data.</p>
+          <div class="slider-row">
+            <label for="h1">Success <span class="wt">(35%)</span></label><output id="g1" for="h1">50</output>
+            <input type="range" id="h1" min="0" max="100" value="50">
+          </div>
+          <div class="slider-row">
+            <label for="h2">Low friction <span class="wt">(25%)</span></label><output id="g2" for="h2">50</output>
+            <input type="range" id="h2" min="0" max="100" value="50">
+          </div>
+          <div class="slider-row">
+            <label for="h3">Instructor positivity <span class="wt">(20%)</span></label><output id="g3" for="h3">50</output>
+            <input type="range" id="h3" min="0" max="100" value="50">
+          </div>
+          <div class="slider-row">
+            <label for="h4">Satisfaction <span class="wt">(10%)</span></label><output id="g4" for="h4">50</output>
+            <input type="range" id="h4" min="0" max="100" value="50">
+          </div>
+          <div class="slider-row">
+            <label for="h5">Recommend <span class="wt">(10%)</span></label><output id="g5" for="h5">50</output>
+            <input type="range" id="h5" min="0" max="100" value="50">
+          </div>
+          <div class="readout">
+            <span class="score" id="hscore">50</span>
+            <span class="grade" id="hgrade">C</span>
+          </div>
+          <p class="bands">Grades: A is 58 and above, B is 53 to 57, C is 48 to 52, D is 44 to 47, F is below 44.</p>
+        </aside>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--display);color:var(--blue-deep);margin:2.25rem 0 0">The five components</h3>
+    <table class="model">
+      <thead><tr><th scope="col">Component</th><th scope="col">Weight</th><th scope="col">What it answers</th></tr></thead>
+      <tbody>
+        <tr><td>Success</td><td class="w">35%</td><td>What did learners say worked, drawn from the success themes in their own comments?</td></tr>
+        <tr><td>Low friction</td><td class="w">25%</td><td>How free was the course of the problems learners raise most, such as pacing, overload, and unclear expectations?</td></tr>
+        <tr><td>Instructor positivity</td><td class="w">20%</td><td>How did learners describe the person teaching?</td></tr>
+        <tr><td>Satisfaction</td><td class="w">10%</td><td>The traditional rating, kept as one input rather than the whole verdict.</td></tr>
+        <tr><td>Recommend</td><td class="w">10%</td><td>Would learners send a colleague to this course?</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Eighty percent of the score comes from what learners wrote, and twenty percent from what they clicked.</p>
+
+    <h3 style="font-family:var(--display);color:var(--blue-deep);margin:2.25rem 0 0">The grade bands, and why they were recalibrated</h3>
+    <div class="bandlist">
+      <div><b>A</b><span>58 and above</span></div>
+      <div><b>B</b><span>53 to 57</span></div>
+      <div><b>C</b><span>48 to 52</span></div>
+      <div><b>D</b><span>44 to 47</span></div>
+      <div><b>F</b><span>below 44</span></div>
+    </div>
+    <p class="caption">Standard school thresholds produced 145 failing grades out of 150 courses, which tells a subject matter expert nothing they can act on. I recalibrated the bands against the real distribution so a grade separates courses instead of condemning all of them. The bands describe where a course sits relative to its peers, and I say so plainly rather than letting a letter imply an absolute standard.</p>
+
+    <div class="grid-2" style="margin-top:2.25rem">
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">The rule on changing weights</h4>
+        <p class="measure">Weights must always total 100 percent, so raising one means lowering another by the same amount. Any change needs a written rationale, a rebuild of every score, and a before and after comparison of the grade distribution before it is published. Reviews happen quarterly at most. Nobody adjusts a weight to make a particular course look better.</p>
+      </div>
+      <div>
+        <h4 style="font-family:var(--display);color:var(--blue);margin:0 0 0.4rem">Guardrails I built in</h4>
+        <p class="measure">No personally identifiable information, and no new consent required beyond what learners already gave. Classification is transparent keyword matching against a curated codebook, not a generative model, so any result can be traced to the rule that produced it. Scores stay confidential, there is no leaderboard, and the design leads with celebration. A quality system that people experience as surveillance stops receiving honest data.</p>
+      </div>
+    </div>
+
+    <div class="launch">
+      <a class="btn-alt" href="work.html#work">Read the full case study on the portfolio</a>
+    </div>
+  </div>
+</section>
+
+<div class="close" id="contact">
+  <div class="wrap">
+    <h2>Let's talk</h2>
+    <p>If you want to see how either of these would work on your data, I am happy to walk through it.</p>
+    <p><a href="mailto:shaundesigner@gmail.com">shaundesigner@gmail.com</a><br><a href="https://www.linkedin.com/in/sdjoneschicago" rel="noopener">linkedin.com/in/sdjoneschicago</a></p>
+  </div>
+</div>
+
+<footer><div class="wrap">Shaun D. Jones, Chicago, Illinois &middot; <a href="work.html" style="color:#dbe7f2">Portfolio</a> &middot; <a href="index.html" style="color:#dbe7f2">Learning record</a></div></footer>
+
+<script>
+(function () {
+  var weights = [0.35, 0.25, 0.20, 0.10, 0.10];
+  var inputs = [], outputs = [];
+  for (var i = 1; i <= 5; i++) {
+    inputs.push(document.getElementById('h' + i));
+    outputs.push(document.getElementById('g' + i));
+  }
+  function grade(n) {
+    if (n >= 58) return 'A';
+    if (n >= 53) return 'B';
+    if (n >= 48) return 'C';
+    if (n >= 44) return 'D';
+    return 'F';
+  }
+  function update() {
+    var total = 0;
+    inputs.forEach(function (el, idx) {
+      outputs[idx].textContent = el.value;
+      total += Number(el.value) * weights[idx];
+    });
+    var rounded = Math.round(total);
+    document.getElementById('hscore').textContent = rounded;
+    document.getElementById('hgrade').textContent = grade(rounded);
+  }
+  inputs.forEach(function (el) { el.addEventListener('input', update); });
+  update();
+})();
+</script>
+</body>
+</html>

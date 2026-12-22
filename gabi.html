@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GABI demo | Shaun D. Jones</title>
+<meta name="description" content="GABI: a concept demo of an analytics-based instructional design assistant that works inside Microsoft Teams. Built by Shaun D. Jones. All names and data in the demo are fictional.">
+<style>
+:root{--purple:#5B5FC7;--purple2:#4F52B2;--bg:#F5F5F5;--rail:#EBEBEB;--line:#E0E0E0;--ink:#242424;--mute:#616161;--gold:#E8A800;--navy:#003366}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI",-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:48px 1fr;height:calc(100vh - 46px)}
+.sitebar{height:46px;background:#143553;color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;font-family:"Schibsted Grotesk","Segoe UI",Helvetica,Arial,sans-serif;font-size:13.5px}
+.sitebar a{color:#dbe7f2;text-decoration:none;font-weight:500;border-bottom:2px solid transparent;padding:2px 0}
+.sitebar a:hover{color:#fff;border-bottom-color:#b7791f}
+.sitebar .who{font-weight:800;margin-right:auto}
+.sitebar .tagx{background:#b7791f;color:#1b1206;font-weight:700;border-radius:3px;padding:1px 7px;font-size:11.5px}
+@media (max-width:700px){.sitebar .hidesm{display:none}}
+body.framed .sitebar{display:none}
+body.framed .app{height:100vh}
+body.framed .pf{display:none}
+.top{background:#EBEBF5;display:flex;align-items:center;padding:0 12px;gap:12px;border-bottom:1px solid var(--line)}
+.dots{display:grid;grid-template-columns:repeat(3,4px);gap:3px;margin-right:6px}
+.dots i{width:4px;height:4px;background:#616161;border-radius:50%}
+.top .name{font-weight:600}
+.search{flex:1;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:#8a8a8a}
+.me{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.body{display:grid;grid-template-columns:68px 300px 1fr;min-height:0}
+.rail{background:var(--rail);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:4px}
+.ri{width:56px;padding:8px 0;border-radius:6px;text-align:center;font-size:10.5px;color:var(--mute)}
+.ri svg{display:block;margin:0 auto 3px}
+.ri.on{color:var(--purple);font-weight:600}
+.list{background:var(--bg);border-right:1px solid var(--line);overflow:auto}
+.list h2{font-size:18px;margin:14px 16px 10px;font-weight:700}
+.ci{display:flex;gap:10px;padding:9px 16px;align-items:center}
+.ci.on{background:#fff}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.ci .t{font-weight:600;font-size:13.5px}
+.ci .p{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.ci .unread{margin-left:auto;background:var(--purple);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.conv{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.ch{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 20px}
+.ch .t{font-weight:700;font-size:15px}
+.ch .tabs{display:flex;gap:16px;margin-left:16px;font-size:13.5px;color:var(--mute)}
+.ch .tabs b{color:var(--ink);border-bottom:2px solid var(--purple);padding-bottom:10px;margin-bottom:-11px}
+.ch .restart{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 12px;font-weight:600;font-size:13px}
+.feed{flex:1;overflow:auto;padding:20px 24px 40px}
+.inner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.who{display:flex;gap:10px;align-items:flex-start}
+.who .av{width:32px;height:32px;font-size:12px}
+.meta{font-size:12px;color:var(--mute);margin-bottom:3px}
+.meta b{color:var(--ink);font-weight:600;margin-right:6px}
+.bubble{background:#fff;border-radius:6px;padding:9px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08);line-height:1.45;max-width:560px}
+.mine{align-self:flex-end;background:#E8EBFA;border-radius:6px;padding:9px 12px;max-width:420px}
+.card{background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12);width:min(520px,100%);overflow:hidden;border:1px solid #E6E6E6}
+.card .hd{padding:12px 14px 4px}
+.card .ey{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.02em}
+.card .ti{font-size:17px;font-weight:700;margin-top:2px}
+.card .bd{padding:6px 14px 12px;line-height:1.45}
+.facts{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;margin:8px 0;font-size:13.5px}
+.facts div:nth-child(odd){font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.btn{border:1px solid #D1D1D1;background:#fff;border-radius:4px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.btn.pri{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.pri:hover{background:var(--purple2)}
+.btn:disabled{opacity:.45;cursor:default}
+.done{background:#F0F7F1;color:#1E7B4F;font-weight:600;font-size:13px;padding:9px 14px}
+.row{border-top:1px solid #EFEFEF;padding:10px 0}
+.row:first-child{border-top:0}
+.row .q{font-size:13.5px;margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid #D1D1D1;border-radius:4px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--mute);border-left:1px solid #D1D1D1}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--purple);color:#fff}
+.seg .draft{font-weight:400;font-size:11px;opacity:.8}
+textarea{width:100%;font-family:inherit;font-size:13.5px;border:1px solid #D1D1D1;border-radius:4px;padding:7px;min-height:56px;margin-top:6px}
+.check{display:flex;gap:8px;align-items:center;margin:10px 0 2px;font-size:13.5px}
+.stars{display:flex;gap:6px;margin-top:8px}
+.stars button{border:1px solid #D1D1D1;background:#fff;border-radius:4px;width:44px;height:38px;font-size:15px;font-weight:700}
+.stars button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);width:250px;margin-top:3px}
+.note{align-self:center;background:#FFF8E1;border:1px solid #F2D27A;border-radius:999px;padding:7px 14px;font-size:13px;color:#5C4A12;max-width:620px;text-align:center}
+.note b{color:#3D3108}
+.divider{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:#DADADA}
+.typing{display:flex;gap:4px;padding:12px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#B0B0B0;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.summary{background:#fff;border-radius:8px;border-top:4px solid var(--gold);box-shadow:0 1px 3px rgba(0,0,0,.12);padding:16px;width:min(560px,100%);align-self:center}
+.summary h3{margin:0 0 10px;color:var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#F7F8FA;border-radius:6px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:8px;width:min(780px,100%);overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.screens{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.screen{border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12.5px}
+.screen .sh{background:var(--navy);color:#fff;padding:7px 9px;font-weight:700;font-size:12px}
+.screen .sb{padding:10px;min-height:170px;line-height:1.4}
+.tag{display:inline-block;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;margin:2px 0}
+.fade{animation:f .35s ease-out}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.body{grid-template-columns:56px 1fr}.list{display:none}.ri{width:48px}}
+.gav{background:linear-gradient(135deg,#5B5FC7 0%,#003366 100%)!important;position:relative}
+.gav:after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#E8A800;border:2px solid #fff}
+.aitag{display:inline-block;background:#EEF0FB;color:#4F52B2;border-radius:4px;font-size:10.5px;font-weight:700;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.tagline{font-size:11.5px;color:#616161;margin-top:1px}
+.tagline b{color:#5B5FC7}
+.gl{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;margin:7px 0}
+.gl .L{width:30px;height:30px;border-radius:6px;background:#5B5FC7;color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.gl .L.y{background:#E8A800;color:#0F1724}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#F3F4FA;border:1px solid #E1E3F3;border-radius:999px;padding:3px 10px;font-size:12px}
+.found{background:#F7F8FC;border-left:3px solid #5B5FC7;border-radius:4px;padding:8px 10px;margin:8px 0;font-size:13.5px}
+.found .lab{font-size:11px;font-weight:700;color:#5B5FC7;letter-spacing:.03em}
+.byline{color:#616161;font-size:12px;margin-top:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.split div{background:#F7F8FA;border-radius:6px;padding:10px;font-size:13px}
+.split h4{margin:0 0 6px;font-size:13px;color:#003366}
+.split ul{margin:0;padding-left:18px}
+.evchip{border:1px solid #C9CCF0;background:#F3F4FD;color:#3F43A8;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;margin:3px 4px 0 0;cursor:pointer}
+.evchip:hover{background:#E4E6FB}
+.evchip.rs{border-color:#EAD9A6;background:#FFF8E1;color:#6B5310}
+.evrow{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center}
+.evlab{font-size:11.5px;color:#616161;margin-right:4px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.stat3>div{background:#fff;border:1px solid #E6E8F3;border-radius:6px;padding:8px}
+.stat3 b{display:block;font-size:22px;color:#003366;line-height:1.1}
+.stat3 span{display:block;font-size:12px;color:#424242;margin:3px 0 4px;line-height:1.35}
+.evtab{color:#4F52B2!important;font-weight:600;cursor:pointer}
+.evbox{width:min(880px,100%);max-height:90vh;overflow:auto}
+.evbody{padding:16px 20px 20px}
+.evsample{background:#FDE7E5;color:#8A1C12;border-radius:6px;padding:7px 10px;font-size:12.5px;margin-bottom:12px}
+.evhead{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #E0E0E0;padding-bottom:12px}
+.evhead h3{margin:2px 0 6px;color:#003366;font-size:18px}
+.evid{font-size:11px;font-weight:700;color:#5B5FC7;letter-spacing:.04em;text-transform:uppercase}
+.evstmt{font-size:13.5px;color:#333;line-height:1.45}
+.evbig{min-width:190px;background:#F3F5FA;border-radius:8px;padding:10px 12px;text-align:center}
+.evbig b{display:block;font-size:34px;color:#003366;line-height:1}
+.evbig span{display:block;font-size:12px;color:#424242;margin-top:4px}
+.evbig i{display:block;font-size:12px;color:#5B5FC7;font-style:normal;margin-top:4px;font-weight:600}
+.evbig em{display:block;font-size:11.5px;color:#616161;font-style:normal;margin-top:4px}
+.evsec{margin-top:14px}
+.evsec h4{margin:0 0 6px;font-size:13px;color:#003366}
+.evsec p{margin:4px 0;font-size:13.5px;line-height:1.45}
+.evsec code{display:block;background:#0F1724;color:#E8EAF6;border-radius:6px;padding:8px 10px;font-size:12.5px;margin-top:6px;white-space:pre-wrap}
+.evgrid{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px}
+.evgrid div:nth-child(odd){color:#616161}
+.bar{display:grid;grid-template-columns:minmax(160px,1.3fr) 2fr 44px 120px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}
+.bar .bt{height:12px;background:#EEF0F6;border-radius:6px;overflow:hidden}
+.bar .bt i{display:block;height:100%;background:#9AA3C7}
+.bar.hi .bt i{background:#5B5FC7}.bar.hi .bl{font-weight:700}
+.bar .bv{font-weight:700;text-align:right}.bar .bn{color:#616161}
+.sub2{font-size:12px;color:#616161;margin-bottom:6px}
+.rawwrap{overflow:auto;border:1px solid #E0E0E0;border-radius:6px}
+table.raw{border-collapse:collapse;width:100%;font-size:12px}
+table.raw th{background:#003366;color:#fff;text-align:left;padding:5px 7px;font-weight:600}
+table.raw td{border-top:1px solid #EEE;padding:5px 7px;vertical-align:top}
+table.raw.idx{margin-top:12px}
+.clk{cursor:pointer}.clk:hover{background:#F5F6FD}
+.lim{color:#616161;font-size:12.5px!important}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:#616161}
+.flow span{background:#F3F4FD;border:1px solid #E1E3F3;border-radius:6px;padding:5px 8px;color:#333}
+.meth{margin:4px 0 0;padding-left:20px;font-size:13px;line-height:1.5}
+.quote{background:#FAFAFC;border-left:3px solid #E8A800;border-radius:4px;padding:7px 10px;margin:6px 0;font-size:13.5px;font-style:italic}
+.quote span{display:block;font-style:normal;font-size:11px;font-weight:700;color:#5B5FC7;margin-bottom:2px}
+.qrow{background:#fff;border:1px solid #E6E8F3;border-radius:6px;padding:8px 10px;margin-top:7px}
+.qh{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.qn{font-size:12px;color:#5B5FC7;font-weight:700;margin-left:6px}
+.qbar{height:8px;background:#EEF0F6;border-radius:4px;overflow:hidden;margin:5px 0}
+.qbar i{display:block;height:100%;background:#5B5FC7}
+.qq{font-size:12.5px;font-style:italic;color:#424242}
+.pf{position:fixed;left:12px;bottom:12px;z-index:5;background:#0F1724;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pf b{color:#E8A800}
+@media (max-width:900px){.stat3{grid-template-columns:1fr}.bar{grid-template-columns:1fr 1fr 40px}.bar .bn{display:none}.evhead{flex-direction:column}.pf{display:none}}
+</style>
+</head>
+<body>
+<div class="sitebar"><span class="who">Shaun D. Jones</span><span class="tagx">Concept demo</span><span class="hidesm">Fictional names and sample data</span><a href="demos.html">&larr; Back to interactive work</a><a href="work.html" class="hidesm">Portfolio</a></div>
+<div class="app">
+  <div class="top"><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="name">Microsoft Teams</span><div class="search">Search</div><div class="me" title="Dana Whitfield">DW</div></div>
+  <div class="body">
+    <nav class="rail">
+      <div class="ri"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3a5 5 0 0 0-5 5v3l-1.5 3h13L15 11V8a5 5 0 0 0-5-5zM8 16a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Activity</div>
+      <div class="ri on"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Chat</div>
+      <div class="ri"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="7" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 16c0-3 2.5-5 5-5s5 2 5 5M12 15c.3-2 1.5-3.5 3-3.5s3 1.5 3 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Teams</div>
+      <div class="ri"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M7 2v4M13 2v4" stroke="currentColor" stroke-width="1.5"/></svg>Calendar</div>
+    </nav>
+    <aside class="list">
+      <h2>Chat</h2>
+      <div class="ci on"><div class="av gav">GA</div><div><div class="t">GABI <span class="aitag">GFOA Education</span></div><div class="p" id="preview">Meet GABI</div></div><span class="unread" id="unread">1</span></div>
+      <div class="ci"><div class="av" style="background:#7A4E00">MB</div><div><div class="t">Marcus Bell</div><div class="p">Sounds good, see you Thursday</div></div></div>
+      <div class="ci"><div class="av" style="background:#1E7B4F">PR</div><div><div class="t">Priya Raman</div><div class="p">Thanks for sending that over</div></div></div>
+      <div class="ci"><div class="av" style="background:#6B2FB3">TS</div><div><div class="t">Technical Services</div><div class="p">Reminder: GASB update next week</div></div></div>
+    </aside>
+    <section class="conv">
+      <div class="ch"><div class="av gav" style="width:32px;height:32px;font-size:12px">GA</div><div><div class="t">GABI <span class="aitag">GFOA Education team</span></div><div class="tagline"><b>G</b>FOA <b>A</b>nalytics-<b>B</b>ased <b>I</b>nstruction · our data + learning research + your expertise</div></div><div class="tabs"><b>Chat</b><span id="evtab" class="evtab">📊 Evidence</span><span>Files</span></div><button class="restart" id="restart">↺ Start over</button></div>
+      <div class="feed" id="feed"><div class="inner" id="inner"></div></div>
+    </section>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="mbox"><div class="mh">Draft: NICA on-demand (3 screens)<button class="btn" id="close">Close</button></div>
+<div class="screens">
+ <div class="screen"><div class="sh">1 · What you'll be able to do</div><div class="sb"><b>Calculating NICA</b><p>About 45 minutes, built around 3 learning objectives. Each one comes with practice on the real decision and feedback right away.</p><span class="tag" style="background:#003366;color:#fff">Objective 1 · Classify the debt</span><br><span class="tag" style="background:#E8A800">Objective 2 · Exclude the right items</span><br><span class="tag" style="background:#E6EAF0">Objective 3 · Reconcile and document</span></div></div>
+ <div class="screen"><div class="sh">2 · Practice</div><div class="sb"><b>Objective 1: Classify the debt</b><p style="color:#616161">Example, then guided, then on your own.</p><div style="background:#F3F5F8;padding:8px;border-radius:4px">A city issued $10M in bonds; $2M is unspent at year-end. Does the unspent portion count in NICA?<br><br><b>[ Include ]&nbsp; [ Exclude ]</b></div></div></div>
+ <div class="screen"><div class="sh">3 · Check yourself</div><div class="sb">☐ I can classify each debt item<br>☐ I can explain what to exclude and why<br>☐ I can reconcile NICA to the capital asset note<br><br><span style="color:#616161">Plus a one-page NICA worksheet to keep.</span></div></div>
+</div></div></div>
+<div class="modal" id="evmodal"><div class="mbox evbox"><div class="mh">GABI evidence<button class="btn" id="evclose">Close</button></div><div class="evbody"></div></div></div>
+<div class="pf"><b>Concept demo</b> · All names and data are fictional · <a href="demos.html" style="color:#fff">What is this?</a></div>
+<script>if(window.self!==window.top){document.body.classList.add("framed");}</script>
+<script>
+/* ===== Evidence layer: every number traces to a source, a calculation, and raw rows ===== */
+const ED={"items": [["Q1", "Identify the reporting unit for the NICA calculation", 26, 212, 0.12264150943396226, "Other"], ["Q2", "Total all capital assets, including leases, SBITAs, and PPPs", 33, 212, 0.15566037735849056, "Other"], ["Q3", "Classify each debt item as capital-related or not", 94, 212, 0.44339622641509435, "Debt"], ["Q4", "Exclude debt related to unspent bond proceeds", 88, 212, 0.41509433962264153, "Debt"], ["Q5", "Include unamortized premiums and discounts on capital debt", 79, 212, 0.37264150943396224, "Debt"], ["Q6", "Reconcile NICA to the capital asset note", 30, 212, 0.14150943396226415, "Other"]], "themes": [["Which debt to include or exclude", 38, 0.2602739726027397], ["Need more worked examples", 31, 0.21232876712328766], ["Pacing too fast", 29, 0.19863013698630136], ["Positive: clear and useful", 26, 0.1780821917808219], ["Reconciliation steps unclear", 22, 0.1506849315068493]], "segs": [["Intro", 4, 0.021739130434782608], ["Capital assets", 7, 0.03804347826086957], ["Capital-related debt", 19, 0.10326086956521739], ["Deferred outflows and inflows", 10, 0.05434782608695652], ["Reconciliation", 144, 0.782608695652174]], "clar": [["Rating 5", 100, 0.3215434083601286], ["Rating 4", 120, 0.3858520900321543], ["Rating 3", 58, 0.1864951768488746], ["Rating 2", 25, 0.08038585209003216], ["Rating 1", 8, 0.02572347266881029]], "E": {"E1": {"text": "Learners missed the 3 debt-classification items 41% of the time, compared with 14% on the other 3 NICA items.", "v": 0.41037735849056606, "c": 0.139937106918239, "n": 212}, "E2": {"text": "Comments about which debt to include or exclude were the most common theme: 38 of 146 comments (26%), ahead of the next theme at 21%.", "v": 0.2602739726027397, "c": 0.21232876712328766, "n": 146}, "E3": {"text": "Average rating for 'content was clear' was 3.9 out of 5, compared with 4.2 for the overall rating (311 responses).", "v": 3.897106109324759, "c": 4.202572347266881, "n": 311}, "E4": {"text": "22% of on-demand viewers stopped before the reconciliation segment. Of those, 48% stopped in the capital-related debt segment (n = 184 viewers; 40 stopped early).", "v": 0.21739130434782608, "c": 0.475, "n": 184}, "E5": {"text": "Two people coded the same 30 comments independently and agreed on 27 (90%). GABI's suggested theme was accepted for 90% of all comments.", "v": 0.9, "c": 0.9041095890410958, "n": 30}, "P1": {"text": "9 of 24 pilot learners asked for a refunding-debt example, the most common request. 5 said the course worked well with no change.", "v": 9, "c": 5, "n": 24}, "P2": {"text": "Pilot learners rated 'practice and feedback helped me' 4.1 out of 5 (24 learners).", "v": 4.083333333333333, "c": null, "n": 24}}, "counts": {"assess": 1272, "eval": 311, "lms": 184, "pilot": 24}, "quotes": [["Which debt to include or exclude", "More help on which bonds to exclude, please."], ["Need more worked examples", "More worked examples would help."], ["Pacing too fast", "Pacing was fast in the second half."], ["Positive: clear and useful", "Clear and useful session."], ["Reconciliation steps unclear", "Not sure how to document the reconciliation for review."]], "pilotq": {"Add a refunding-debt example": ["I wanted one more debt case: advance refunding.", "Please add an example with refunded bonds; that's what tripped me up at work.", "A refunding scenario would make the debt practice complete."], "Practice screen navigation unclear": ["Took me a moment to find the next button on screen 2.", "On the practice screen I wasn't sure where to click next."], "More time on reconciliation": ["The reconciliation part felt short compared to the rest.", "Would like a second reconciliation example."], "Worked well, no change": ["Clear and practical. I'd send my staff to this.", "The feedback after each decision was the most useful part."]}, "pilot": [["Add a refunding-debt example", 9, "I wanted one more debt case: advance refunding."], ["Practice screen navigation unclear", 6, "Took me a moment to find the next button on screen 2."], ["More time on reconciliation", 4, "The reconciliation part felt short compared to the rest."], ["Worked well, no change", 5, "Clear and practical. I'd send my staff to this."]], "codebook": [["T1", "Which debt to include or exclude", "Learner is unsure which debt or liabilities count as capital-related in NICA.", "Mentions specific debt types, bonds, unspent proceeds, refunding, or include/exclude rules.", "General confusion with no mention of debt (use T2 or T3)."], ["T2", "Need more worked examples", "Learner asks for more or longer examples, cases, or practice.", "Asks for examples, a full walkthrough, or another sample government.", "Asks for examples about reconciliation specifically (use T5)."], ["T3", "Pacing too fast", "Learner says the session moved too quickly or had too much content for the time.", "Mentions speed, time, rushing, or too much content.", "Mentions length without speed (code to the closest content theme)."], ["T4", "Positive: clear and useful", "General praise with no change requested.", "Praises clarity, the instructor, or usefulness.", "Praise that also asks for a change (code the change)."], ["T5", "Reconciliation steps unclear", "Learner is unsure how to reconcile NICA to the note or document it for review.", "Mentions reconciling, tie-out, the capital asset note, or documentation.", "Debt classification questions (use T1)."]], "raw": {"assess": [["L-1000", "2025-01-22", "Q1", "Identify the reporting unit for the NICA calculation", "Other", 1], ["L-1000", "2025-01-22", "Q2", "Total all capital assets, including leases, SBITAs, and PPPs", "Other", 1], ["L-1000", "2025-01-22", "Q3", "Classify each debt item as capital-related or not", "Debt", 0], ["L-1000", "2025-01-22", "Q4", "Exclude debt related to unspent bond proceeds", "Debt", 1], ["L-1000", "2025-01-22", "Q5", "Include unamortized premiums and discounts on capital debt", "Debt", 0], ["L-1000", "2025-01-22", "Q6", "Reconcile NICA to the capital asset note", "Other", 1]], "evalc": [["E-2000", "2025-01-22", "NICA (live)", 4, 5, "More worked examples would help."], ["E-2002", "2025-05-14", "NICA (live)", 3, 4, "Still unsure which debt counts as capital-related."], ["E-2005", "2025-11-12", "NICA (live)", 5, 5, "Clear and useful session."], ["E-2007", "2026-03-18", "NICA (live)", 4, 4, "Clear and useful session."], ["E-2009", "2025-01-22", "NICA (live)", 2, 3, "Pacing was fast in the second half."], ["E-2011", "2025-05-14", "NICA (live)", 3, 4, "Reconciling to the capital asset note was unclear."]], "coding": [["E-2000", "More worked examples would help.", "Pacing too fast", "Need more worked examples", "Need more worked examples", "Yes"], ["E-2002", "Still unsure which debt counts as capital-related.", "Which debt to include or exclude", "Which debt to include or exclude", "", ""], ["E-2005", "Clear and useful session.", "Positive: clear and useful", "Positive: clear and useful", "", ""], ["E-2007", "Clear and useful session.", "Positive: clear and useful", "Positive: clear and useful", "", ""], ["E-2009", "Pacing was fast in the second half.", "Pacing too fast", "Pacing too fast", "", ""], ["E-2011", "Reconciling to the capital asset note was unclear.", "Reconciliation steps unclear", "Reconciliation steps unclear", "Reconciliation steps unclear", "Yes"]], "lms": [["V-3000", "2025-08-01", 5, "Yes"], ["V-3001", "2025-08-04", 3, "No"], ["V-3002", "2025-08-07", 5, "Yes"], ["V-3003", "2025-08-10", 5, "Yes"], ["V-3004", "2025-08-13", 4, "No"], ["V-3005", "2025-08-16", 5, "Yes"]], "pilot": [["P-500", 4, "Please add an example with refunded bonds; that's what tripped me up at work.", "Add a refunding-debt example", "Add a refunding-debt example"], ["P-501", 5, "The feedback after each decision was the most useful part.", "Worked well, no change", "Worked well, no change"], ["P-502", 3, "On the practice screen I wasn't sure where to click next.", "Practice screen navigation unclear", "Practice screen navigation unclear"], ["P-503", 4, "I wanted one more debt case: advance refunding.", "Practice screen navigation unclear", "Add a refunding-debt example"], ["P-504", 3, "The reconciliation part felt short compared to the rest.", "More time on reconciliation", "More time on reconciliation"], ["P-505", 5, "Clear and practical. I'd send my staff to this.", "Worked well, no change", "Worked well, no change"]]}, "dbl": [["E-2007", "Clear and useful session.", "Positive: clear and useful", "Which debt to include or exclude", "No"], ["E-2131", "Too much content for the time.", "Pacing too fast", "Reconciliation steps unclear", "No"], ["E-2220", "Would like a full example from start to finish.", "Need more worked examples", "Positive: clear and useful", "No"], ["E-2000", "More worked examples would help.", "Need more worked examples", "Need more worked examples", "Yes"], ["E-2011", "Reconciling to the capital asset note was unclear.", "Reconciliation steps unclear", "Reconciliation steps unclear", "Yes"], ["E-2025", "Still unsure which debt counts as capital-related.", "Which debt to include or exclude", "Which debt to include or exclude", "Yes"]]};
+const pct=x=>Math.round(x*100)+"%";
+const WB="GABI_Evidence_Workbook_NICA.xlsx";
+const EV={
+ E1:{title:"Debt-classification items are missed most",big:pct(ED.E.E1.v),bigLab:"miss rate on the 3 debt items",cmp:`vs ${pct(ED.E.E1.c)} on the other 3 items`,n:`${ED.E.E1.n} learners · ${ED.counts.assess.toLocaleString()} item attempts`,
+  stmt:ED.E.E1.text,src:"SRC-02",system:"LMS",report:"Item analysis report (learner by item)",filters:"Course = NICA; first attempt only",range:"Jan 2025 to May 2026",
+  calc:"Missed debt items ÷ all debt-item attempts. Same for the other items, for comparison.",formula:'=COUNTIFS(Topic,"Debt",Correct,0) / COUNTIFS(Topic,"Debt")',cell:"Insights tab, row E1 (cell C5)",
+  bars:ED.items.map(r=>[`${r[0]} · ${r[1]}`,r[4],`${r[2]} of ${r[3]} missed`,r[5]==="Debt"]),barTitle:"Miss rate by assessment item",
+  rawTitle:"Assess_Raw (first rows)",rawCols:["Learner ID","Session","Item","Item text","Topic","Correct"],raw:ED.raw.assess,
+  limits:"First attempts only. Learners chose to attend live sessions, so results may not represent every NICA preparer."},
+ E2:{title:"Which debt to include or exclude is the top comment theme",big:pct(ED.E.E2.v),bigLab:"of coded comments",cmp:`next theme: ${pct(ED.E.E2.c)}`,n:`${ED.E.E2.n} comments from ${ED.counts.eval} evaluation responses`,
+  stmt:ED.E.E2.text,src:"SRC-01",system:"Evaluation survey tool",report:"Session evaluation export (all questions)",filters:"Course = NICA; live sessions only",range:"Jan 2025 to May 2026",
+  calc:"Each open comment is coded to one theme by a person (with initials recorded; 20% spot-checked). Count per theme ÷ all coded comments.",formula:'=COUNTIFS(Theme,"Which debt to include or exclude") / COUNTA(Theme)',cell:"Insights tab, row E2 (cell C6)",
+  bars:ED.themes.map((r,i)=>[r[0],r[2],`${r[1]} comments`,i===0]),barTitle:"Comment themes",
+  rawTitle:"Comment_Coding (first rows)",rawCols:["Response ID","Comment (verbatim)","GABI suggested","Final theme (person)","Second coder","Agree?"],raw:ED.raw.coding,
+  method:[`Themes were defined first in a codebook (definition, include when, exclude when).`,`GABI suggested one theme per comment from the codebook. A person confirmed or changed every one; only the person's final theme is counted.`,`A second person coded every fifth comment on their own. They agreed on ${Math.round(ED.E.E5.v*ED.E.E5.n)} of ${ED.E.E5.n} (${pct(ED.E.E5.v)}). See E5.`,`Quotes are copied word for word. Nothing is reworded.`],
+  codebook:ED.codebook,
+  quotes:ED.quotes,
+  limits:"Only learners who wrote a comment are included. Themes are a judgment, checked by a second coder (E5)."},
+ E3:{title:"Clarity rates below the overall rating",big:ED.E.E3.v.toFixed(1),bigLab:"average for “content was clear” (1 to 5)",cmp:`vs ${ED.E.E3.c.toFixed(1)} overall rating`,n:`${ED.E.E3.n} evaluation responses`,
+  stmt:ED.E.E3.text,src:"SRC-01",system:"Evaluation survey tool",report:"Session evaluation export (all questions)",filters:"Course = NICA; live sessions only",range:"Jan 2025 to May 2026",
+  calc:"Average of the clarity question across all responses, compared with the average overall rating.",formula:"=AVERAGE(Eval_Raw!D:D)",cell:"Insights tab, row E3 (cell C7)",
+  bars:ED.clar.map(r=>[r[0],r[2],`${r[1]} responses`,false]),barTitle:"Clarity ratings",
+  rawTitle:"Eval_Raw (first rows with comments)",rawCols:["Response ID","Session","Course","Clarity","Overall","Comment"],raw:ED.raw.evalc,
+  limits:"Self-reported ratings. Response rates vary by session."},
+ E4:{title:"Viewers drop off in the debt segment",big:pct(ED.E.E4.v),bigLab:"of on-demand viewers stopped before reconciliation",cmp:`${pct(ED.E.E4.c)} of those stopped in the debt segment`,n:`${ED.E.E4.n} enrolled viewers`,
+  stmt:ED.E.E4.text,src:"SRC-03",system:"LMS",report:"Learner progress report (last segment reached)",filters:"Course = NICA recording; enrolled viewers",range:"Aug 2025 to May 2026",
+  calc:"Viewers whose last segment is below 5 ÷ all viewers. Then, of those, the share whose last segment was 3 (capital-related debt).",formula:'=COUNTIFS(LastSegment,"<5") / COUNT(LastSegment)',cell:"Insights tab, row E4 (cell C8)",
+  bars:ED.segs.map((r,i)=>[`${i+1} · ${r[0]}`,r[2],`${r[1]} viewers`,i===2]),barTitle:"Where viewers stopped (last segment reached)",
+  rawTitle:"LMS_Raw (first rows)",rawCols:["Viewer ID","Enrolled","Last segment","Reached reconciliation"],raw:ED.raw.lms,
+  limits:"Measures the recording of the live session, not a designed on-demand course. Stopping can have causes other than difficulty."}
+,
+ E5:{title:"The comment themes hold up when a second person checks them",big:pct(ED.E.E5.v),bigLab:"agreement between two independent coders",cmp:`GABI's suggestion kept for ${pct(ED.E.E5.c)} of comments`,n:`${ED.E.E5.n} double-coded comments`,
+  stmt:ED.E.E5.text,src:"SRC-01",system:"Evaluation survey tool",report:"Session evaluation export (open comments)",filters:"Every fifth coded comment",range:"Jan 2025 to May 2026",
+  calc:"Rows where the second coder's theme matches the final theme ÷ all double-coded rows. Separately, GABI suggestions that match the final theme ÷ all coded comments.",formula:'=COUNTIF(Agree,"Yes") / (COUNTIF(Agree,"Yes")+COUNTIF(Agree,"No"))',cell:"Insights tab, row E5 (cell C44)",
+  bars:[["Second coders agree",ED.E.E5.v,`${Math.round(ED.E.E5.v*ED.E.E5.n)} of ${ED.E.E5.n}`,true],["GABI suggestion kept by the person",ED.E.E5.c,`of ${ED.E.E2.n} comments`,false]],barTitle:"Checks on the coding",
+  rawTitle:"Comment_Coding: the disagreements, shown in full",rawCols:["Response ID","Comment (verbatim)","Final theme","Second coder","Agree?"],raw:ED.dbl,
+  method:["Disagreements are discussed and the codebook is clarified before themes are used in a GABI card.","When GABI's suggestion and the person differ, the person's theme counts."],
+  limits:"Simple percent agreement, not a chance-corrected statistic. Fine for a quick check; use Cohen's kappa if the stakes rise."},
+ P1:{title:"Pilot learners asked most for a refunding-debt example",big:`${ED.E.P1.v} of ${ED.E.P1.n}`,bigLab:"pilot learners asked for a refunding-debt example",cmp:`${ED.E.P1.c} said it worked well with no change`,n:`${ED.E.P1.n} pilot learners`,count:true,
+  stmt:ED.E.P1.text,src:"SRC-04",system:"Microsoft Forms",report:"Pilot feedback form responses",filters:"Pilot group only; one response per learner",range:"Nov 17 to 19, 2026",
+  calc:"Count of responses per final theme. Shown as counts, not percentages, because fewer than 30 people responded.",formula:'=COUNTIFS(FinalTheme,"Add a refunding-debt example")',cell:"Insights tab, row P1 (cell C45)",
+  bars:ED.pilot.map((r,i)=>[r[0],r[1]/ED.E.P1.n,`${r[1]} of ${ED.E.P1.n}`,i===0]),barTitle:"Pilot feedback themes (counts)",
+  rawTitle:"Pilot_Feedback_Raw (first rows)",rawCols:["Learner ID","Helped me (1 to 5)","Response (verbatim)","GABI suggested","Final theme (person)"],raw:ED.raw.pilot,
+  method:["Pilot learners answered one open question: What would make this course better before launch?","GABI suggested a theme for each response; a person confirmed every one.","Responses are pasted word for word. Quotes are never edited."],
+  quotes:Object.entries(ED.pilotq).map(([k,v])=>[k,v[0]]),
+  limits:"Small group (24). Treat as direction, not proof. Pilot learners volunteered, so they may be more engaged than average."},
+ P2:{title:"Pilot learners found the practice and feedback helpful",big:ED.E.P2.v.toFixed(1),bigLab:"average for “practice and feedback helped me” (1 to 5)",cmp:"",n:`${ED.E.P2.n} pilot learners`,
+  stmt:ED.E.P2.text,src:"SRC-04",system:"Microsoft Forms",report:"Pilot feedback form responses",filters:"Pilot group only",range:"Nov 17 to 19, 2026",
+  calc:"Average of the helpfulness rating across pilot learners.",formula:"=AVERAGE(Pilot_Feedback_Raw!C:C)",cell:"Insights tab, row P2 (cell C46)",
+  bars:[],barTitle:"",rawTitle:"Pilot_Feedback_Raw (first rows)",rawCols:["Learner ID","Helped me (1 to 5)","Response (verbatim)"],raw:ED.raw.pilot,
+  limits:"Small group (24). Self-reported."}
+};
+const RS={
+ R1:{cite:"Dunlosky, Rawson, Marsh, Nathan, & Willingham (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4–58.",find:"Of ten common learning techniques reviewed, practice testing and distributed practice earned the highest utility rating, across ages, materials, and tasks.",use:"Each learning objective gets practice on the real decision, not rereading.",url:"https://doi.org/10.1177/1529100612453266"},
+ R2:{cite:"Hattie & Timperley (2007). The power of feedback. Review of Educational Research, 77(1), 81–112.",find:"Feedback is among the strongest influences on learning, but its type and timing decide whether it helps.",use:"Feedback appears right after each practice decision and explains why.",url:"https://doi.org/10.3102/003465430298487"},
+ R3:{cite:"Wisniewski, Zierer, & Hattie (2020). The power of feedback revisited: A meta-analysis of educational feedback research. Frontiers in Psychology, 10, 3087.",find:"A meta-analysis of 435 studies confirmed a meaningful average effect of feedback on learning, larger when feedback carries more information.",use:"Reconciliation practice includes worked feedback, not just right or wrong.",url:"https://doi.org/10.3389/fpsyg.2019.03087"}
+};
+const evc=(id,label)=>`<button class="evchip" data-ev="${id}">📊 ${id}${label?" · "+label:""}</button>`;
+const rsc=id=>`<button class="evchip rs" data-rs="${id}">📚 ${id}</button>`;
+function cellv(v){if(v===null||v===undefined)return"";return String(v).replace(/T00:00:00$/,"").replace(/</g,"&lt;")}
+function openEv(id){
+  const e=EV[id];const m=document.getElementById("evmodal");
+  m.querySelector(".evbody").innerHTML=`
+   <div class="evsample">Sample data for this demo. In practice these numbers come from GFOA's own exports, loaded into ${WB}.</div>
+   <div class="evhead"><div><div class="evid">Evidence ${id} · ${e.src}</div><h3>${e.title}</h3><div class="evstmt">${e.stmt}</div></div>
+    <div class="evbig"><b>${e.big}</b><span>${e.bigLab}</span><i>${e.cmp}</i><em>n = ${e.n}</em></div></div>
+   <div class="evsec"><h4>1 · Where the data came from</h4><div class="evgrid">
+     <div>Source ID</div><div>${e.src}</div><div>System of record</div><div>${e.system}</div><div>Report</div><div>${e.report}</div>
+     <div>Filters</div><div>${e.filters}</div><div>Date range</div><div>${e.range}</div><div>Records</div><div>${e.n}</div>
+     <div>Exported by / date</div><div>Logged on the Sources tab for every export</div></div></div>
+   <div class="evsec"><h4>2 · How it was calculated</h4><p>${e.calc}</p><code>${e.formula}</code></div>
+   ${e.method?`<div class="evsec"><h4>How the feedback was coded</h4><ol class="meth">${e.method.map(m=>`<li>${m}</li>`).join("")}</ol></div>`:""}
+   ${e.bars.length?`<div class="evsec"><h4>3 · ${e.barTitle}</h4>${e.bars.map(b=>`<div class="bar ${b[3]?"hi":""}"><span class="bl">${b[0]}</span><span class="bt"><i style="width:${Math.max(2,b[1]*100)}%"></i></span><span class="bv">${e.count?b[2].split(" ")[0]:pct(b[1])}</span><span class="bn">${b[2]}</span></div>`).join("")}</div>`:""}
+   ${e.quotes?`<div class="evsec"><h4>In their words (verbatim)</h4>${e.quotes.filter(q=>q[1]).map(q=>`<div class="quote"><span>${q[0]}</span>“${cellv(q[1])}”</div>`).join("")}</div>`:""}
+   ${e.codebook?`<div class="evsec"><h4>Codebook</h4><div class="rawwrap"><table class="raw"><tr><th>ID</th><th>Theme</th><th>Definition</th><th>Include when</th><th>Exclude when</th></tr>${e.codebook.map(r=>`<tr>${r.map(v=>`<td>${cellv(v)}</td>`).join("")}</tr>`).join("")}</table></div></div>`:""}
+   <div class="evsec"><h4>4 · The raw rows behind it</h4><div class="sub2">${e.rawTitle}. Every row is in the workbook; nothing is typed in by hand.</div>
+     <div class="rawwrap"><table class="raw"><tr>${e.rawCols.map(c=>`<th>${c}</th>`).join("")}</tr>${e.raw.map(r=>`<tr>${r.slice(0,e.rawCols.length).map(v=>`<td>${cellv(v)}</td>`).join("")}</tr>`).join("")}</table></div></div>
+   <div class="evsec"><h4>5 · Check it yourself</h4><p>Open <b>${WB}</b> → ${e.cell}. Click the value to see the formula, then follow it to the raw tab.</p><p class="lim"><b>Limits:</b> ${e.limits}</p></div>`;
+  m.classList.add("on");m.querySelector(".mbox").scrollTop=0;
+}
+function openRs(id){
+  const r=RS[id];const m=document.getElementById("evmodal");
+  m.querySelector(".evbody").innerHTML=`<div class="evhead"><div><div class="evid">Research ${id} · peer-reviewed</div><h3>${r.cite}</h3></div></div>
+   <div class="evsec"><h4>What it found</h4><p>${r.find}</p></div><div class="evsec"><h4>How GABI uses it</h4><p>${r.use}</p></div>
+   <div class="evsec"><h4>Read it</h4><p><a href="${r.url}" target="_blank" rel="noopener">${r.url}</a></p></div>`;
+  m.classList.add("on");
+}
+function openIndex(){
+  const m=document.getElementById("evmodal");
+  m.querySelector(".evbody").innerHTML=`<div class="evsample">Sample data for this demo.</div><div class="evhead"><div><div class="evid">NICA · evidence index · numbers and open-ended feedback</div><h3>Every number GABI uses, and where it came from</h3></div></div>
+   <table class="raw idx"><tr><th>ID</th><th>Finding</th><th>Value</th><th>n</th><th>Source</th></tr>${Object.entries(EV).map(([k,e])=>`<tr data-ev="${k}" class="clk"><td><b>${k}</b></td><td>${e.title}</td><td>${e.big}</td><td>${e.n}</td><td>${e.src} · ${e.system}</td></tr>`).join("")}</table>
+   <div class="evsec"><h4>Research</h4>${Object.entries(RS).map(([k,r])=>`<p class="clk" data-rs="${k}"><b>${k}</b> · ${r.cite}</p>`).join("")}</div>
+   <div class="evsec"><h4>How every number is made</h4><div class="flow"><span>Export from LMS or survey tool</span>→<span>Logged on Sources tab</span>→<span>Pasted unedited into raw tabs</span>→<span>Formulas calculate</span>→<span>Evidence ID on the card</span></div></div>`;
+  m.classList.add("on");
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ev],[data-rs],#evtab");if(!t)return;if(t.id==="evtab")return openIndex();if(t.dataset.ev)openEv(t.dataset.ev);else openRs(t.dataset.rs)});
+document.getElementById("evclose").onclick=()=>document.getElementById("evmodal").classList.remove("on");
+document.getElementById("evmodal").onclick=e=>{if(e.target.id==="evmodal")e.target.classList.remove("on")};
+
+const inner=document.getElementById("inner"),feed=document.getElementById("feed");
+const OBJ=[
+ ["Given a government's debt schedule, classify each item as capital-related or not when calculating NICA.",()=>evc("E1",`Q3: ${pct(ED.items[2][4])} missed`)+evc("E2",`${pct(ED.E.E2.v)} of comments`)+rsc("R1")],
+ ["Exclude unspent bond proceeds and debt spent on noncapitalized costs from the calculation.",()=>evc("E1",`Q4: ${pct(ED.items[3][4])} missed`)+rsc("R1")+rsc("R2")],
+ ["Reconcile NICA to the capital asset note and document the result for review.",()=>evc("E4",`${pct(ED.E.E4.v)} stop before it`)+evc("E2",`${pct(ED.themes[4][2])} of comments`)+rsc("R3")]];
+const META='<div class="meta"><b>GABI</b>GFOA Education team</div>';
+function add(html,cls){const d=document.createElement("div");d.className=(cls||"")+" fade";d.innerHTML=html;inner.appendChild(d);setTimeout(()=>feed.scrollTop=feed.scrollHeight,30);return d}
+function shaun(text){return add(`<div class="who"><div class="av" style="background:#003366">SJ</div><div><div class="meta"><b>Shaun Jones</b>GFOA Education</div><div class="bubble">${text}</div></div></div>`)}
+function bot(cardHTML){return add(`<div class="who"><div class="av gav">GA</div><div style="flex:1">${META}${cardHTML}</div></div>`)}
+function gtext(t){return add(`<div class="who"><div class="av gav">GA</div><div>${META}<div class="bubble">${t}</div></div></div>`)}
+function note(text){return add(`💡 ${text}`,"note")}
+function divider(t){add(`<div class="divider">${t}</div>`)}
+function typing(ms){const t=add(`<div class="who"><div class="av gav">GA</div><div class="bubble typing"><i></i><i></i><i></i></div></div>`);return new Promise(r=>setTimeout(()=>{t.remove();r()},ms))}
+function mine(t){add(`<div class="mine">${t}</div>`)}
+function lock(card,msg){card.querySelectorAll("button:not(.evchip),input,textarea").forEach(b=>b.disabled=true);const a=card.querySelector(".acts");if(a)a.outerHTML=`<div class="done">✓ ${msg}</div>`}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function setPreview(t,n){document.getElementById("preview").textContent=t;const u=document.getElementById("unread");u.style.display=n?"":"none";u.textContent=n}
+const EY=t=>`<div class="ey">GABI · ${t}</div>`;
+const box=(lab,t)=>`<div class="found"><div class="lab">${lab}</div>${t}</div>`;
+
+/* 1. Kickoff */
+async function step1(){
+  inner.innerHTML="";setPreview("Meet GABI",1);
+  divider("Week 1 · Development kickoff");
+  shaun("Hi Dana, we wanted to catch back up on NICA and kick off development together. We know your time is tight, so we've set this up to ask as little of it as possible. GABI is our team's new way of working in Teams: it connects the learner data we've captured with what the learning research tells us, so we can bring you clear learning objectives to react to. Each message takes about 2 minutes.<br>Shaun, for the GFOA Education team");
+  await wait(900);await typing(900);
+  bot(`<div class="card"><div class="hd">${EY("MEET GABI")}<div class="ti">GABI: GFOA Analytics-Based Instruction</div></div><div class="bd">
+   GABI is how our Education team builds courses with you: our data and the research, shaped by your expertise.
+   <div class="gl"><div class="L">📊</div><div><b>Our data.</b> We start with what we've captured: evaluation scores, learner comments, LMS completion and drop-off, and assessment results.</div></div>
+   <div class="gl"><div class="L">📚</div><div><b>The research.</b> We connect it to what the training and learning community knows about how adults build skill.</div></div>
+   <div class="gl"><div class="L">🎯</div><div><b>Learning objectives.</b> Together, the data and research show the need. We turn it into clear, measurable objectives.</div></div>
+   <div class="gl"><div class="L y">🤝</div><div><b>Together.</b> You confirm and shape them in about 2 minutes at a time. No forms, no meetings.</div></div></div></div>`);
+  note("<b>The name says what it is: GFOA Analytics-Based Instruction.</b> Every course starts from our data and the research, not from a blank page.");
+  await wait(1400);await typing(900);setPreview("Let's kick off NICA together",1);
+  const c=bot(`<div class="card"><div class="hd">${EY("NICA DEVELOPMENT KICKOFF")}<div class="ti">Let's kick off NICA together</div></div><div class="bd">
+   ${box("WHAT OUR DATA SHOWS",`<div class="stat3"><div><b>${pct(ED.E.E1.v)}</b><span>miss rate on debt-classification items, vs ${pct(ED.E.E1.c)} on other items</span>${evc("E1","n = "+ED.E.E1.n)}</div><div><b>${pct(ED.E.E2.v)}</b><span>of comments are about which debt to include or exclude, the top theme</span>${evc("E2","n = "+ED.E.E2.n)}</div><div><b>${pct(ED.E.E4.v)}</b><span>of on-demand viewers stop before reconciliation; ${pct(ED.E.E4.c)} of them in the debt segment</span>${evc("E4","n = "+ED.E.E4.n)}</div></div>`)}
+   ${box("WHAT THE RESEARCH SAYS",`Practice testing earns the highest utility rating among common learning techniques ${rsc("R1")}, and feedback right after a decision strengthens learning ${rsc("R2")}${rsc("R3")}.`)}
+   ${box("THE NEED WE SEE","Learning objectives built around that decision, each with guided practice.")}
+   <div class="facts"><div>Your time</div><div>About 2 minutes at a time</div></div>
+   <div class="byline">From the GFOA Education team · Shaun reviews every message</div></div>
+   <div class="acts"><button class="btn pri" data-a="yes">Yes, let's start</button><button class="btn" data-a="no">Not right now</button></div></div>`);
+  c.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const yes=b.dataset.a==="yes";lock(c,yes?"You said: Yes, let's start":"You said: Not right now");setPreview("Thanks, got it",0);
+    if(!yes){note("<b>“Not right now” is always an easy option.</b> We pause and check back in 30 days. No reminders, no guilt.");add(`<div style="align-self:center"><button class="btn pri" onclick="step1()">Try it again and say yes</button></div>`);return}
+    note("<b>Development kicks off with one tap.</b> Every number on the card opens its source, record count, calculation, and raw rows. Tap any 📊 chip to see.");
+    await wait(1400);step2();});
+}
+
+/* 2. Learning objectives */
+async function step2(){
+  divider("Week 2");await typing(900);setPreview("Our draft learning objectives for NICA",1);
+  const rows=OBJ.map((o,i)=>`<div class="row"><div class="q"><b>Objective ${i+1}.</b> ${o[0]}<div class="evrow"><span class="evlab">Evidence:</span>${o[1]()}</div></div><div class="seg" data-i="${i}"><button class="on" data-t="keep">Keep</button><button data-t="adjust">Adjust</button><button data-t="drop">Drop</button></div><textarea class="adj" style="display:none" placeholder="How should we adjust it?"></textarea></div>`).join("");
+  const c=bot(`<div class="card"><div class="hd">${EY("NICA LEARNING OBJECTIVES")}<div class="ti">Our draft learning objectives for NICA</div></div><div class="bd">
+   ${box("HOW WE GOT HERE","We drafted these from our evaluation, assessment, and LMS data, using research-backed practices for building skill. Each objective shows the evidence behind it. Tap any chip to see the numbers and where they came from.")}
+   <div style="margin-bottom:4px">Keep, adjust, or drop each one. Your expertise decides.</div>${rows}
+   <label class="check"><input type="checkbox" checked> Together, these cover what learners need</label></div>
+   <div class="acts"><button class="btn pri" id="send2">Send</button></div></div>`);
+  c.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");const ta=s.parentElement.querySelector(".adj");ta.style.display=b.dataset.t==="adjust"?"block":"none";if(b.dataset.t==="adjust")ta.focus()}));
+  c.querySelector("#send2").onclick=async()=>{
+    let keep=0,adj=[],drop=0;c.querySelectorAll(".seg").forEach(s=>{const t=s.querySelector(".on").dataset.t;if(t==="keep")keep++;if(t==="drop")drop++;if(t==="adjust")adj.push(s.parentElement.querySelector(".adj").value.trim()||"Adjusted")});
+    lock(c,`Sent: ${keep} kept${adj.length?", "+adj.length+" adjusted":""}${drop?", "+drop+" dropped":""}`);setPreview("Thanks, got it",0);
+    if(adj.length){await wait(500);await typing(800);gtext(`Thank you. We've updated ${adj.length===1?"that objective":"those objectives"} with your wording, and the data signal stays attached so we can measure it after launch.`);}
+    note("<b>Dana shaped the learning objectives in about 2 minutes.</b> She didn't write them from scratch; she confirmed what our data and the research pointed to.");
+    await wait(1400);step3();};
+}
+
+/* 3. Draft review */
+async function step3(){
+  divider("Week 4");await typing(900);setPreview("Your draft is ready: NICA",1);
+  const c=bot(`<div class="card"><div class="hd">${EY("NICA DRAFT")}<div class="ti">Our draft is ready: NICA</div></div><div class="bd">
+   ${box("WHAT WE BUILT TOGETHER","Guided practice for each learning objective you confirmed, with feedback right after each decision.")}
+   <div class="facts"><div>Size</div><div>3 screens · about 2 minutes</div></div>
+   <button class="btn" id="open">Open the draft</button>
+   <div id="tw" style="display:none"><textarea placeholder="What should we change?"></textarea><div style="margin-top:6px"><button class="btn pri" id="sendtw">Send</button></div></div></div>
+   <div class="acts"><button class="btn pri" data-a="good">Looks good</button><button class="btn" data-a="tweak">Small tweaks</button></div></div>`);
+  c.querySelector("#open").onclick=()=>document.getElementById("modal").classList.add("on");
+  const finish=async(msg,n)=>{lock(c,msg);setPreview("Thanks, got it",0);note(n);await wait(1400);stepPilot();};
+  c.querySelector('[data-a="good"]').onclick=()=>finish("You said: Looks good","<b>Dana reviewed a real draft, not a document.</b> No meeting needed. Our team builds the full course from here.");
+  c.querySelector('[data-a="tweak"]').onclick=()=>{c.querySelector("#tw").style.display="block";c.querySelector(".acts").style.display="none";c.querySelector("textarea").focus()};
+  c.querySelector("#sendtw").onclick=async()=>{const t=c.querySelector("textarea").value.trim()||"Add a second example for objective 2";lock(c,"Tweaks sent");c.querySelector("#tw").style.display="none";mine(t);await wait(600);await typing(900);
+    gtext(`Got it. We've added this to our change list:<br><b>1.</b> ${t.replace(/</g,"&lt;")}<br><span style="color:#616161;font-size:12.5px">Owner: our design team · Size: small · You'll see it in the next version.</span>`);
+    await wait(900);shaun("Done, updated together. Thanks Dana.");setPreview("Done, updated together",0);note("<b>One sentence from Dana became a clear change for our team.</b> We carry the back-and-forth so she doesn't have to.");await wait(1400);stepPilot();};
+}
+
+/* 4b. Pilot feedback: qualitative */
+async function stepPilot(){
+  divider("Week 5 · Pilot");await typing(900);setPreview("What 24 pilot learners told us",1);
+  const n=ED.E.P1.n;const q=ED.pilotq;
+  const rows=ED.pilot.map(r=>`<div class="qrow"><div class="qh"><b>${r[0]}</b><span class="qn">${r[1]} of ${n}</span></div><div class="qbar"><i style="width:${r[1]/n*100}%"></i></div><div class="qq">“${(q[r[0]]||[""])[0]}”</div></div>`).join("");
+  const c=bot(`<div class="card"><div class="hd">${EY("NICA PILOT FEEDBACK")}<div class="ti">What ${n} pilot learners told us</div></div><div class="bd">
+   ${box("IN THEIR WORDS",`We asked one open question: <i>What would make this course better before launch?</i>${rows}<div class="evrow"><span class="evlab">Evidence:</span>${evc("P1",`${ED.E.P1.v} of ${n}`)}${evc("P2",`helped me: ${ED.E.P2.v.toFixed(1)} of 5`)}${evc("E5","coding check")}</div>`)}
+   ${box("HOW WE READ IT",`GABI suggested a theme for each response using our codebook, and our team confirmed every one. Because ${n} is a small group, we show counts, not percentages. Every quote is word for word.`)}
+   <div style="margin:8px 0 4px;font-weight:600">Which changes should we make before launch?</div>
+   <label class="check"><input type="checkbox" class="pc" checked> Add a refunding-debt example <span class="qn">${ED.pilot[0][1]} asked</span></label>
+   <label class="check"><input type="checkbox" class="pc" checked> Make the practice buttons clearer <span class="qn">${ED.pilot[1][1]} asked</span></label>
+   <label class="check"><input type="checkbox" class="pc"> Add a second reconciliation example <span class="qn">${ED.pilot[2][1]} asked</span></label></div>
+   <div class="acts"><button class="btn pri" id="sendp">Send</button></div></div>`);
+  c.querySelector("#sendp").onclick=async()=>{const k=[...c.querySelectorAll(".pc")].filter(x=>x.checked).length;lock(c,`You chose ${k} change${k===1?"":"s"}`);setPreview("Thanks, got it",0);
+    await wait(500);await typing(800);gtext(`Thank you. We'll make ${k===1?"that change":"those "+k+" changes"} and show you in the launch check. We'll also re-ask pilot learners after launch so we can see if it worked.`);
+    note("<b>24 open-ended responses became a 2-minute decision.</b> Every theme opens to the learners' exact words, the codebook, and the second-coder check.");
+    await wait(1400);step4();};
+}
+
+/* 4. Launch check */
+async function step4(){
+  divider("Week 6");await typing(900);setPreview("Ready to go live? NICA",1);
+  const c=bot(`<div class="card"><div class="hd">${EY("NICA LAUNCH CHECK")}<div class="ti">Ready to go live? NICA</div></div><div class="bd">
+   ${box("WHAT WE CHECKED","Every learning objective you confirmed has practice and feedback, the changes you asked for are in, and so are the pilot changes you chose.")}
+   The final version is ready. Because this carries your expertise, we need your OK before it goes live. Nothing launches without it.
+   <label class="check"><input type="checkbox" id="acc"> I've checked the content for accuracy</label><div id="hint" style="color:#B42318;font-size:12.5px;display:none">Please confirm accuracy first.</div></div>
+   <div class="acts"><button class="btn pri" id="ok">Yes, ready to go live</button><button class="btn" id="chg">Needs changes</button></div></div>`);
+  c.querySelector("#ok").onclick=async()=>{if(!c.querySelector("#acc").checked){c.querySelector("#hint").style.display="block";return}
+    c.querySelector("#hint").style.display="none";lock(c,"You approved: ready to go live");setPreview("Thanks, got it",0);note("<b>Nothing goes live without Dana's OK.</b> The content decision is always hers.");await wait(1400);step5();};
+  c.querySelector("#chg").onclick=()=>{note("In practice this sends the course back to our team with her notes. For the demo, check the box and approve.");};
+}
+
+/* 5. Live + pulse */
+async function step5(){
+  divider("Launch day");await typing(900);setPreview("NICA is live",1);
+  const c=bot(`<div class="card"><div class="hd">${EY("NICA IS LIVE")}<div class="ti">We did it: NICA is live 🎉</div></div><div class="bd">
+   Thank you, Dana. Learners can take it now. Your expertise is what makes it work, and we'll share how learners do on each objective.
+   <div style="margin-top:10px;font-weight:600">One quick question: how did working together feel?</div>
+   <div class="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div><div class="scale"><span>Frustrating</span><span>Easy</span></div></div>
+   <div class="acts"><button class="btn pri" id="send5" disabled>Send</button></div></div>`);
+  let score=0;c.querySelectorAll(".stars button").forEach(b=>b.onclick=()=>{score=+b.dataset.n;c.querySelectorAll(".stars button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=score));c.querySelector("#send5").disabled=false});
+  c.querySelector("#send5").onclick=async()=>{lock(c,`You rated it ${score} of 5`);setPreview("Thanks, got it",0);note("<b>This rating tells us how working together feels for our partners.</b> Low scores get a personal follow-up.");await wait(1200);
+    add(`<div class="summary"><h3>Our data. The research. Your expertise.</h3><div class="stats"><div class="stat"><b>6</b><span>quick asks</span></div><div class="stat"><b>~17</b><span>minutes total</span></div><div class="stat"><b>0</b><span>meetings</span></div><div class="stat"><b>${Object.keys(EV).length}</b><span>evidence items, all traceable</span></div></div>
+     <div class="split"><div><h4>GABI and our team</h4><ul><li>Analyzed ${ED.counts.eval} evaluations, ${ED.counts.assess.toLocaleString()} assessment answers, and ${ED.counts.lms} LMS records</li><li>Themed ${ED.E.E2.n} comments and ${ED.E.P1.n} pilot responses with a codebook, checked by a second coder</li><li>Connected it to learning research</li><li>Drafted the learning objectives</li><li>Built the course and handled follow-ups</li></ul></div><div><h4>Dana</h4><ul><li>Kicked off development with one tap</li><li>Shaped 3 learning objectives</li><li>Reviewed one draft</li><li>Chose changes from pilot feedback</li><li>Confirmed accuracy</li></ul></div></div>
+     <p style="margin:12px 0 0;color:#616161;font-size:13px">GABI (GFOA Analytics-Based Instruction) runs on tools GFOA already has: Microsoft Copilot, Power Automate, Teams, and SharePoint. Our team reviews every message, and partners never get more than one card a week.</p><div style="margin-top:12px;text-align:right"><button class="btn pri" onclick="step1()">↺ Watch again</button></div></div>`);};
+}
+document.getElementById("restart").onclick=step1;
+document.getElementById("close").onclick=()=>document.getElementById("modal").classList.remove("on");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("on")};
+step1();
+
+</script>
+</body>
+</html>

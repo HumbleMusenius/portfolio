@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Column Layout in E-Learning | Research Brief | Shaun Jones</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper:   #F9F5ED;
+  --cream:   #F2EBD9;
+  --ink:     #18130C;
+  --mid:     #3D3528;
+  --muted:   #7A6E5F;
+  --faint:   #B8AA96;
+  --rule:    #C4B89A;
+  --rule-dk: #8A7A62;
+  --red:     #8C1F1F;
+  --navy:    #15263E;
+  --gold:    #A07828;
+  --sage:    #2C4A32;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 17px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── SCORM PROGRESS INDICATOR ─── */
+#scorm-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: var(--red);
+  z-index: 9999;
+  transition: width 0.3s ease;
+}
+#scorm-complete-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--sage);
+  color: #F9F5ED;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.7rem 1.2rem;
+  border-radius: 2px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  z-index: 9999;
+  pointer-events: none;
+}
+#scorm-complete-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── OUTER FRAME ─── */
+.magazine {
+  max-width: 1020px;
+  margin: 2rem auto;
+  background: var(--paper);
+  box-shadow: 0 4px 40px rgba(0,0,0,0.22), 0 1px 4px rgba(0,0,0,0.12);
+}
+
+/* ══════════════════════════════════════
+   COVER / MASTHEAD
+══════════════════════════════════════ */
+.cover {
+  border-bottom: 3px solid var(--ink);
+  padding: 0;
+}
+
+/* Top strip */
+.cover-topbar {
+  background: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.42rem 2.2rem;
+  gap: 1rem;
+}
+.topbar-pub {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(249,245,237,0.55);
+}
+.topbar-issue {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: rgba(249,245,237,0.4);
+}
+
+/* Masthead nameplate */
+.cover-nameplate {
+  text-align: center;
+  padding: 1.6rem 2.2rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+}
+.nameplate-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--ink);
+}
+.nameplate-title em {
+  font-style: italic;
+  color: var(--red);
+}
+.nameplate-rule-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.6rem 0 0.5rem;
+}
+.nameplate-rule-wrap::before,
+.nameplate-rule-wrap::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule-dk);
+}
+.nameplate-kicker {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.nameplate-sub {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+/* Hero headline block */
+.cover-hero {
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  border-bottom: 2px solid var(--ink);
+}
+.cover-hero-divider {
+  background: var(--ink);
+}
+.cover-hero-left {
+  padding: 1.8rem 2rem 1.6rem;
+  border-right: none;
+}
+.cover-hero-right {
+  padding: 1.8rem 2rem 1.6rem;
+}
+
+.hero-category {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hero-category::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+.hero-headline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 0.7rem;
+}
+.hero-headline em { font-style: italic; color: var(--navy); }
+
+.hero-dek {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--mid);
+  line-height: 1.55;
+  margin-bottom: 1rem;
+}
+
+.hero-byline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  padding-top: 0.55rem;
+}
+.hero-byline strong { color: var(--mid); }
+
+/* Abstract panel */
+.hero-abstract-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.5rem;
+}
+.hero-abstract {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--mid);
+  line-height: 1.7;
+  text-align: justify;
+  hyphens: auto;
+  margin-bottom: 1rem;
+}
+
+/* Contents strip */
+.cover-contents {
+  background: var(--cream);
+  border-top: 1px solid var(--rule);
+  padding: 0.75rem 2.2rem;
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+}
+.contents-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--faint);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  padding-right: 1rem;
+  border-right: 1px solid var(--rule);
+  margin-right: 1.2rem;
+  flex-shrink: 0;
+}
+.contents-items {
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.contents-item {
+  padding: 0.1rem 1.2rem 0.1rem 0;
+  margin-right: 1.2rem;
+  border-right: 1px solid var(--rule);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--mid);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.contents-item:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+.contents-item span {
+  color: var(--faint);
+  font-weight: 400;
+  margin-right: 0.35rem;
+}
+
+/* ══════════════════════════════════════
+   ARTICLE BODY
+══════════════════════════════════════ */
+.article-body {
+  padding: 0;
+}
+
+/* Section break bar */
+.section-bar {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.38rem 2.2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.section-bar-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(249,245,237,0.4);
+}
+.section-bar-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(249,245,237,0.9);
+}
+.section-bar-sub {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgba(249,245,237,0.45);
+  margin-left: auto;
+}
+
+/* Three-column editorial grid */
+.editorial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-bottom: 2px solid var(--ink);
+}
+.editorial-grid.two-col {
+  grid-template-columns: 1.4fr 1fr;
+}
+.editorial-grid.wide-left {
+  grid-template-columns: 2fr 1fr;
+}
+
+.ed-col {
+  padding: 1.6rem 1.8rem;
+  border-right: 1px solid var(--rule);
+  position: relative;
+}
+.ed-col:last-child { border-right: none; }
+
+/* Running head above text */
+.running-head {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+.running-head.red { color: var(--red); border-color: var(--red); }
+.running-head.navy { color: var(--navy); border-color: var(--navy); }
+.running-head.gold { color: var(--gold); border-color: var(--gold); }
+.running-head.sage { color: var(--sage); border-color: var(--sage); }
+
+/* Section subheadline within grid */
+.col-headline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.col-headline.lg {
+  font-size: 1.55rem;
+}
+.col-dek {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--muted);
+  margin-bottom: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Body prose */
+.prose {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.78;
+  color: var(--mid);
+  text-align: justify;
+  hyphens: auto;
+}
+.prose p { margin-bottom: 0.75em; }
+.prose p + p { text-indent: 1.2em; }
+.prose strong { font-weight: 600; color: var(--ink); }
+.prose em { font-style: italic; }
+
+/* Drop cap */
+.drop-cap::first-letter {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 0.78;
+  float: left;
+  margin: 0.06em 0.1em -0.05em 0;
+  color: var(--red);
+}
+
+/* Pull quote */
+.pull-quote {
+  margin: 1.3rem -1.8rem;
+  padding: 1.1rem 1.8rem;
+  background: var(--cream);
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  position: relative;
+}
+.pull-quote-mark {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 5rem;
+  line-height: 0.6;
+  color: var(--rule);
+  position: absolute;
+  top: 0.5rem;
+  left: 1.4rem;
+  pointer-events: none;
+}
+.pull-quote blockquote {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink);
+  position: relative;
+  padding-top: 0.8rem;
+  padding-left: 0.5rem;
+}
+.pull-quote cite {
+  display: block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-style: normal;
+  margin-top: 0.6rem;
+}
+
+/* Stat/callout block */
+.stat-block {
+  border: 1px solid var(--rule-dk);
+  padding: 1rem 1.1rem;
+  margin: 1.1rem 0;
+  background: var(--cream);
+}
+.stat-block-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.3rem;
+}
+.stat-block-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--navy);
+  margin-bottom: 0.2rem;
+}
+.stat-block-cap {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Note / callout box */
+.note-box {
+  margin: 1.1rem 0;
+  padding: 0.9rem 1rem 0.9rem 1.1rem;
+  border-left: 3px solid var(--rule-dk);
+  background: var(--cream);
+}
+.note-box.red-note { border-left-color: var(--red); }
+.note-box.navy-note { border-left-color: var(--navy); }
+.note-box.sage-note { border-left-color: var(--sage); }
+.note-box.gold-note { border-left-color: var(--gold); }
+.note-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+  display: block;
+}
+.note-box.red-note  .note-label { color: var(--red); }
+.note-box.navy-note .note-label { color: var(--navy); }
+.note-box.sage-note .note-label { color: var(--sage); }
+.note-box.gold-note .note-label { color: var(--gold); }
+.note-box p {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--mid);
+  font-style: italic;
+  margin: 0;
+}
+.note-box p + p { margin-top: 0.5em; }
+.note-box p strong { color: var(--ink); font-style: normal; }
+
+/* Fact strip — full-width horizontal stats row */
+.fact-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.fact-cell {
+  padding: 1.1rem 1.5rem;
+  border-right: 1px solid var(--rule);
+  text-align: center;
+}
+.fact-cell:last-child { border-right: none; }
+.fact-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+.fact-num.red { color: var(--red); }
+.fact-cap {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Tables */
+.table-wrap { margin: 1.1rem 0; overflow-x: auto; }
+.table-caption {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.35rem;
+  display: block;
+}
+table.mag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+table.mag-table th {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.45rem 0.8rem;
+  text-align: left;
+}
+table.mag-table td {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--mid);
+  vertical-align: top;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+table.mag-table tr:last-child td { border-bottom: 2px solid var(--ink); }
+table.mag-table tr:nth-child(even) td { background: var(--cream); }
+table.mag-table td strong { color: var(--ink); }
+.verdict-yes  { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--sage); }
+.verdict-cond { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); }
+
+/* Decorative column rule label */
+.col-rule-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--faint);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.8rem;
+}
+.col-rule-label::before,
+.col-rule-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* Verdict box */
+.verdict-box {
+  margin: 1.2rem -1.8rem 0;
+  padding: 1.3rem 1.8rem;
+  background: var(--navy);
+  color: var(--paper);
+}
+.verdict-box-kicker {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(249,245,237,0.45);
+  margin-bottom: 0.4rem;
+}
+.verdict-box-head {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #F9F5ED;
+  margin-bottom: 0.7rem;
+  line-height: 1.3;
+}
+.verdict-box p {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(249,245,237,0.82);
+  margin: 0;
+}
+.verdict-box p + p { margin-top: 0.65em; }
+.verdict-box strong { color: #F9F5ED; }
+
+/* ══════════════════════════════════════
+   REFERENCES & FOOTER
+══════════════════════════════════════ */
+.ref-section {
+  border-top: 2px solid var(--ink);
+  padding: 1.4rem 2.2rem 2rem;
+  background: var(--cream);
+}
+.ref-head {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.ref-columns {
+  column-count: 2;
+  column-gap: 2.5rem;
+}
+.ref-columns p {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 0.5em;
+  break-inside: avoid;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+.mag-footer {
+  background: var(--ink);
+  padding: 0.7rem 2.2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.footer-left, .footer-right {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(249,245,237,0.35);
+}
+.footer-center {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: rgba(249,245,237,0.6);
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  .magazine { margin: 0; box-shadow: none; }
+  .editorial-grid,
+  .editorial-grid.two-col,
+  .editorial-grid.wide-left { grid-template-columns: 1fr; }
+  .ed-col { border-right: none; border-bottom: 1px solid var(--rule); padding: 1.2rem 1.3rem; }
+  .ed-col:last-child { border-bottom: none; }
+  .cover-hero { grid-template-columns: 1fr; }
+  .cover-hero-divider { display: none; }
+  .fact-strip { grid-template-columns: 1fr 1fr; }
+  .fact-cell:nth-child(2) { border-right: none; }
+  .ref-columns { column-count: 1; }
+  .pull-quote { margin: 1.3rem 0; }
+  .verdict-box { margin: 1.2rem 0 0; }
+  .contents-items { flex-direction: column; gap: 0.2rem; }
+}
+.ref-columns a,.ed-col a{color:var(--navy)}.ref-columns p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a href="demos.html#magazine" target="_top" style="display:block;padding:10px 16px;font:600 14px sans-serif;color:#003366">← Interactive work</a>
+<div class="magazine">
+<div class="cover">
+  <div class="cover-topbar"><span class="topbar-pub">Research brief · Shaun Jones</span><span class="topbar-issue">March 2026 · Sources rechecked December 2026</span></div>
+  <div class="cover-nameplate">
+    <h1 class="nameplate-title">The Column <em>Question</em></h1>
+    <div class="nameplate-rule-wrap"><span class="nameplate-kicker">Layout · Reading · Adult learning</span></div>
+    <p class="nameplate-sub">A research summary and magazine-layout design sample. Not a published journal article.</p>
+  </div>
+  <div class="cover-hero">
+    <div class="cover-hero-left">
+      <p class="hero-category">Feature</p>
+      <h2 class="hero-headline">Does a magazine layout belong in <em>e-learning?</em></h2>
+      <p class="hero-dek">Research for a learning unification across magazine and on-demand: what studies of reading from screens can and cannot tell a course designer about columns.</p>
+      <div class="hero-byline"><strong>Shaun Jones</strong> · Instructional design</div>
+    </div>
+    <div class="cover-hero-divider"></div>
+    <div class="cover-hero-right">
+      <p class="hero-abstract-label">Summary</p>
+      <p class="hero-abstract">The evidence is mixed. Columns have been rated easier to read in some studies, but they do not reliably make people read faster or understand more. Results shift with line length, justification and the reader. The practical answer is to use columns where content is parallel, keep one column where it runs in sequence, and test with the intended learners.</p>
+    </div>
+  </div>
+  <div class="cover-contents"><span class="contents-label">In this issue</span><div class="contents-items">
+    <div class="contents-item"><span>I.</span> Cognitive Load</div><div class="contents-item"><span>II.</span> Columns &amp; Line Length</div><div class="contents-item"><span>III.</span> Scanning</div><div class="contents-item"><span>IV.</span> Adult Learners</div><div class="contents-item"><span>V.</span> Design Rules</div>
+  </div></div>
+</div>
+<div class="article-body">
+<div class="section-bar"><span class="section-bar-num">Section I</span><span class="section-bar-title">Cognitive Load</span><span class="section-bar-sub">Why layout is a learning decision</span></div>
+<div class="editorial-grid wide-left">
+  <div class="ed-col"><p class="running-head red">Core theory</p><h3 class="col-headline lg">Working memory is the first constraint</h3>
+    <div class="prose drop-cap"><p>Cognitive load theory, developed by John Sweller and colleagues, starts from the limits of working memory (Sweller, 1988). Effort spent working out how a page is organised is effort not spent on the material.</p>
+    <p>For columns, the main hazard is <strong>split attention</strong> (Chandler &amp; Sweller, 1992): a learner has to hold something from one place in mind while hunting for the related piece somewhere else.</p></div>
+  </div>
+  <div class="ed-col"><p class="running-head">Design reading</p>
+    <div class="note-box navy-note"><span class="note-label">Keep what depends on each other together</span><p>If one passage only makes sense beside another, place them side by side on purpose or run them in a single column.</p></div>
+    <div class="note-box sage-note"><span class="note-label">Let each column do one job</span><p>A concept, an example and a practice task can sit apart when each can be understood on its own.</p></div>
+  </div>
+</div>
+<div class="fact-strip">
+  <div class="fact-cell"><span class="fact-num">1 vs 3</span><span class="fact-cap">columns compared on screen by Dyson &amp; Kipping (1997)</span></div>
+  <div class="fact-cell"><span class="fact-num">55</span><span class="fact-cap">characters per line supported effective reading (Dyson &amp; Haselgrove, 2001)</span></div>
+  <div class="fact-cell"><span class="fact-num">2005</span><span class="fact-cap">study in which the fastest layout depended on justification and reader speed (Baker)</span></div>
+  <div class="fact-cell"><span class="fact-num">0</span><span class="fact-cap">tests run so far with the intended GFOA learners</span></div>
+</div>
+<div class="section-bar"><span class="section-bar-num">Section II</span><span class="section-bar-title">Columns &amp; Line Length</span><span class="section-bar-sub">What the reading studies found</span></div>
+<div class="editorial-grid two-col">
+  <div class="ed-col"><p class="running-head gold">The evidence</p><h3 class="col-headline lg">Easier is not the same as faster</h3>
+    <div class="prose drop-cap"><p>Dyson and Kipping (1997) compared a single wide column, about 80 characters per line, with three narrow columns of about 25. With paged text, the single column was read faster. Readers nonetheless rated three columns easier to read.</p>
+    <p>Comprehension did not separate the layouts overall. Within the three-column layout, faster readers understood more than slower readers did.</p>
+    <p>Line length matters in its own right. A later study of single columns found that a medium length, about 55 characters, supported effective reading at both normal and fast speeds (Dyson &amp; Haselgrove, 2001).</p></div>
+  </div>
+  <div class="ed-col"><p class="running-head gold">At a glance</p><h3 class="col-headline ">Selected studies</h3>
+    <div class="table-wrap"><span class="table-caption">Table 1. What each study looked at</span><table class="mag-table"><thead><tr><th>Study</th><th>Finding</th></tr></thead><tbody><tr><td><strong>Dyson &amp; Kipping (1997)</strong><br>One vs three columns</td><td>Single column read faster; three columns rated easier</td></tr><tr><td><strong>Dyson &amp; Haselgrove (2001)</strong><br>Line length</td><td>About 55 characters per line worked well</td></tr><tr><td><strong>Baker (2005)</strong><br>Columns and justification</td><td>Two justified and one left-aligned column were fastest; no overall difference in comprehension or satisfaction</td></tr><tr><td><strong>Chaparro, Shaikh &amp; Baker (2005)</strong><br>Headers, indents, figure placement</td><td>No speed or comprehension effect; the enhanced layout was more satisfying and less tiring</td></tr></tbody></table></div>
+  </div>
+</div>
+<div class="section-bar"><span class="section-bar-num">Section III</span><span class="section-bar-title">Scanning</span><span class="section-bar-sub">How people move through a page</span></div>
+<div class="editorial-grid two-col">
+  <div class="ed-col"><p class="running-head navy">Eye-tracking</p><h3 class="col-headline lg">Readers scan before they commit</h3>
+    <div class="prose drop-cap"><p>Nielsen Norman Group describes several scanning patterns. The best known, the F-pattern, concentrates attention at the top and left of a page. Their advice is that it is a symptom to design against, since it means readers are skipping content (Pernice, 2017).</p></div>
+  </div>
+  <div class="ed-col"><p class="running-head navy">For course pages</p>
+    <div class="note-box navy-note"><span class="note-label">Headings carry the route</span><p>Clear headings, short blocks and visible emphasis give a scanning reader somewhere deliberate to land.</p></div>
+    <div class="note-box red-note"><span class="note-label">Do not assume an order</span><p>A multi-column page offers several starting points. Say where to begin and what to do next.</p></div>
+  </div>
+</div>
+<div class="section-bar"><span class="section-bar-num">Section IV</span><span class="section-bar-title">Adult Learners</span><span class="section-bar-sub">A design lens, not proof</span></div>
+<div class="editorial-grid two-col">
+  <div class="ed-col"><p class="running-head sage">Andragogy</p><h3 class="col-headline ">What Knowles adds</h3>
+    <div class="prose drop-cap"><p>Malcolm Knowles described adult learners as increasingly self-directed, drawing on experience, and oriented to real problems (Knowles, 1980). Those ideas favour layouts that show what is on offer and let people connect it to their work.</p>
+    <p>They are a reason to consider side-by-side design. They are not experimental evidence that columns improve learning.</p></div>
+  </div>
+  <div class="ed-col"><p class="running-head sage">Translation</p><h3 class="col-headline ">From principle to page</h3>
+    <div class="table-wrap"><span class="table-caption">Table 2. Design moves to test</span><table class="mag-table"><thead><tr><th>Principle</th><th>Design move</th></tr></thead><tbody><tr><td>Self-direction</td><td>Show the whole route and the learner’s place in it</td></tr><tr><td>Experience</td><td>Set reflection beside the idea it draws on</td></tr><tr><td>Problem focus</td><td>Pair a concept with a realistic case</td></tr></tbody></table></div>
+  </div>
+</div>
+<div class="section-bar"><span class="section-bar-num">Section V</span><span class="section-bar-title">Design Rules</span><span class="section-bar-sub">What I carried into course design</span></div>
+<div class="editorial-grid two-col">
+  <div class="ed-col"><p class="running-head red">Rules</p><h3 class="col-headline lg">Columns have to earn their place</h3>
+    <div class="note-box navy-note"><span class="note-label">Use columns</span><p>When two things belong side by side: benefits and challenges, a concept and its figure.</p></div>
+    <div class="note-box gold-note"><span class="note-label">Use one column</span><p>For case studies, knowledge checks, reflections and anything that runs in sequence.</p></div>
+    <div class="note-box sage-note"><span class="note-label">Always</span><p>Collapse to one column on small screens, keep body text readable, and tell learners what to do.</p></div>
+  </div>
+  <div class="ed-col"><p class="running-head red">Verdict</p><h3 class="col-headline ">Where the evidence stands</h3>
+    <div class="table-wrap"><span class="table-caption">Table 3. Scorecard</span><table class="mag-table"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Do columns make reading faster?</td><td><span class="verdict-cond">Not reliably</span></td></tr><tr><td>Do they improve comprehension?</td><td><span class="verdict-cond">Not overall</span></td></tr><tr><td>Do readers find them easier?</td><td><span class="verdict-cond">Sometimes</span></td></tr><tr><td>Does line length matter?</td><td><span class="verdict-yes">Yes</span></td></tr><tr><td>Tested with GFOA learners?</td><td><span class="verdict-cond">Not yet</span></td></tr></tbody></table></div>
+    <div class="verdict-box"><p class="verdict-box-kicker">Bottom line</p><p class="verdict-box-head">Magazine style is a design choice to test, not a proven advantage.</p><p>Several of these studies are old, used reading passages rather than courses, and did not involve government finance professionals.</p></div>
+  </div>
+</div>
+</div>
+<div class="ref-section"><p class="ref-head">References</p><div class="ref-columns">
+<p>Baker, J. R. (2005). <em>The effects of multiple column online text on reading speed, reading comprehension, and satisfaction.</em> Wichita State University. <a href="https://soar.wichita.edu/items/4fc4061f-6101-40eb-aca8-ff98d27d769f" rel="noopener">https://soar.wichita.edu/items/4fc4061f-6101-40eb-aca8-ff98d27d769f</a></p>
+<p>Chandler, P., &amp; Sweller, J. (1992). The split-attention effect as a factor in the design of instruction. <em>British Journal of Educational Psychology, 62</em>(2), 233-246.</p>
+<p>Chaparro, B. S., Shaikh, A. D., &amp; Baker, J. R. (2005). Reading online text with a poor layout: Is performance worse? <em>Usability News, 7</em>(1). <a href="https://works.bepress.com/barbara-chaparro/116" rel="noopener">https://works.bepress.com/barbara-chaparro/116</a></p>
+<p>Dyson, M. C., &amp; Haselgrove, M. (2001). The influence of reading speed and line length on the effectiveness of reading from screen. <em>International Journal of Human-Computer Studies, 54</em>, 585-612.</p>
+<p>Dyson, M. C., &amp; Kipping, G. J. (1997). The legibility of screen formats: Are three columns better than one? <em>Computers &amp; Graphics, 21</em>(6), 703-712. <a href="https://sciencedirect.com/science/article/pii/S0097849397000484" rel="noopener">https://sciencedirect.com/science/article/pii/S0097849397000484</a></p>
+<p>Knowles, M. S. (1980). <em>The modern practice of adult education: From pedagogy to andragogy.</em> Cambridge Adult Education.</p>
+<p>Pernice, K. (2017). F-shaped pattern of reading on the web. Nielsen Norman Group. <a href="https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/" rel="noopener">https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/</a></p>
+<p>Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <em>Cognitive Science, 12</em>(2), 257-285.</p>
+</div></div>
+<div class="mag-footer"><span class="footer-left">Shaun Jones</span><span class="footer-center">Learning unification across magazine and on-demand</span><span class="footer-right"><a href="magazine-case-study.html" style="color:inherit">Read the case study</a></span></div>
+</div>
+</body></html>
